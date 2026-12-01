@@ -1,4 +1,4 @@
-﻿namespace Frends.ServiceNow.DeleteRecord.Definitions;
+namespace Frends.ServiceNow.DeleteRecord.Definitions;
 
 using System.Collections.Generic;
 
@@ -7,12 +7,24 @@ using System.Collections.Generic;
 /// </summary>
 public class Result
 {
-    internal Result(object body, Dictionary<string, string> headers, int statusCode)
+    internal Result(object body = null, Dictionary<string, string> headers = null, int statusCode = 0)
     {
         Body = body;
         Headers = headers;
         StatusCode = statusCode;
     }
+
+    /// <summary>
+    /// Indicates whether the request succeeded.
+    /// </summary>
+    /// <example>true</example>
+    public bool Success { get; set; }
+
+    /// <summary>
+    /// Error that occurred while deleting the record, or null on success.
+    /// </summary>
+    /// <example>object { string Message, Exception AdditionalInfo }</example>
+    public Error Error { get; set; }
 
     /// <summary>
     /// Body of response.

@@ -1,4 +1,4 @@
-﻿namespace Frends.ServiceNow.DeleteRecord.Tests;
+namespace Frends.ServiceNow.DeleteRecord.Tests;
 
 using System.Collections.Generic;
 using System.Net;

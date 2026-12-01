@@ -17,29 +17,29 @@ internal class UnitTests
     private static readonly string BasicUser = "basicauth.user";
     private static readonly string BasicPass = Environment.GetEnvironmentVariable("Frends_ServiceNow_BasicPass");
 
-    private string _accessToken;
-    private Input _input;
-    private Options _options;
+    private string accessToken;
+    private Input input;
+    private Options options;
 
     [OneTimeSetUp]
     public async Task OnetimeSetup()
     {
-        _accessToken = await Helpers.GetAccessToken(BaseUrl, ClientId, ClientSecret, OAuthUser, OAuthPass);
+        accessToken = await Helpers.GetAccessToken(BaseUrl, ClientId, ClientSecret, OAuthUser, OAuthPass);
     }
 
     [SetUp]
     public void Setup()
     {
-        _input = new Input
+        input = new Input
         {
             Url = BaseUrl + "/api/now/table/incident",
             Headers = Array.Empty<Header>(),
         };
 
-        _options = new Options
+        options = new Options
         {
             Authentication = Authentication.OAuth,
-            Token = _accessToken,
+            Token = accessToken,
             AllowInvalidCertificate = true,
             AllowInvalidResponseContentTypeCharSet = true,
             AutomaticCookieHandling = true,
@@ -52,24 +52,26 @@ internal class UnitTests
     [Test]
     public async Task ServiceNow_DeleteRecord()
     {
-        var sys_id = await Helpers.CreateRecord(_input.Url, _accessToken);
-        _input.Url = _input.Url + $"/{sys_id}";
+        var sys_id = await Helpers.CreateRecord(input.Url, accessToken);
+        input.Url = input.Url + $"/{sys_id}";
 
-        var result = await ServiceNow.DeleteRecord(_input, _options, default);
+        var result = await ServiceNow.DeleteRecord(input, options, default);
         ClassicAssert.AreEqual(204, result.StatusCode);
+        ClassicAssert.IsTrue(result.Success);
     }
 
     [Test]
     public async Task ServiceNow_DeleteRecordWithBasicAuth()
     {
-        var sys_id = await Helpers.CreateRecord(_input.Url, _accessToken);
-        _input.Url = _input.Url + $"/{sys_id}";
-        _options.Authentication = Authentication.Basic;
-        _options.Token = null;
-        _options.Username = BasicUser;
-        _options.Password = BasicPass;
+        var sys_id = await Helpers.CreateRecord(input.Url, accessToken);
+        input.Url = input.Url + $"/{sys_id}";
+        options.Authentication = Authentication.Basic;
+        options.Token = null;
+        options.Username = BasicUser;
+        options.Password = BasicPass;
 
-        var result = await ServiceNow.DeleteRecord(_input, _options, default);
+        var result = await ServiceNow.DeleteRecord(input, options, default);
         ClassicAssert.AreEqual(204, result.StatusCode);
+        ClassicAssert.IsTrue(result.Success);
     }
 }
