@@ -2,6 +2,7 @@ namespace Frends.ServiceNow.DeleteRecord.Tests;
 
 using System;
 using System.Threading.Tasks;
+using dotenv.net;
 using Frends.ServiceNow.DeleteRecord.Definitions;
 using NUnit.Framework;
 using NUnit.Framework.Legacy;
@@ -9,13 +10,15 @@ using NUnit.Framework.Legacy;
 [TestFixture]
 internal class UnitTests
 {
-    private static readonly string BaseUrl = Environment.GetEnvironmentVariable("Frends_ServiceNow_Url");
+    private static readonly string BaseUrl = GetEnvVar("Frends_ServiceNow_Url");
     private static readonly string OAuthUser = "oauth.user";
-    private static readonly string OAuthPass = Environment.GetEnvironmentVariable("Frends_ServiceNow_OAuthPass");
-    private static readonly string ClientId = Environment.GetEnvironmentVariable("Frends_ServiceNow_ClientId");
-    private static readonly string ClientSecret = Environment.GetEnvironmentVariable("Frends_ServiceNow_ClientSecret");
+    private static readonly string OAuthPass = GetEnvVar("Frends_ServiceNow_OAuthPass");
+    private static readonly string ClientId = GetEnvVar("Frends_ServiceNow_ClientId");
+    private static readonly string ClientSecret = GetEnvVar("Frends_ServiceNow_ClientSecret");
     private static readonly string BasicUser = "basicauth.user";
-    private static readonly string BasicPass = Environment.GetEnvironmentVariable("Frends_ServiceNow_BasicPass");
+    private static readonly string BasicPass = GetEnvVar("Frends_ServiceNow_BasicPass");
+
+    private static bool envLoaded;
 
     private string accessToken;
     private Input input;
@@ -73,5 +76,16 @@ internal class UnitTests
         var result = await ServiceNow.DeleteRecord(input, options, default);
         ClassicAssert.AreEqual(204, result.StatusCode);
         ClassicAssert.IsTrue(result.Success);
+    }
+
+    private static string GetEnvVar(string name)
+    {
+        if (!envLoaded)
+        {
+            DotEnv.Load();
+            envLoaded = true;
+        }
+
+        return Environment.GetEnvironmentVariable(name);
     }
 }
