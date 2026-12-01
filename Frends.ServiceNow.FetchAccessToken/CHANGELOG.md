@@ -2,6 +2,8 @@
 
 ## [1.1.0] - 2025-03-18
 ### Changed
+- Target frameworks changed to net8.0 and net10.0 (net6.0 dropped).
+- Tests load secrets from a `.env` file using dotenv.net.
 - Update packages:
   Newtonsoft.Json                    12.0.3 -> 13.0.3
   System.ComponentModel.Annotations  4.7.0  -> 5.0.0
