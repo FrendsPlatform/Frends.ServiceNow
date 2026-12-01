@@ -1,4 +1,4 @@
-﻿namespace Frends.ServiceNow.CreateRecord.Definitions;
+namespace Frends.ServiceNow.CreateRecord.Definitions;
 
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
@@ -19,6 +19,7 @@ public class Input
     /// <summary>
     /// Format of the message. Possible values: JSON, XML
     /// </summary>
+    /// <example>JSON</example>
     public MessageFormat Format { get; set; }
 
     /// <summary>

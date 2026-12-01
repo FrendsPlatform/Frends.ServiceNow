@@ -1,4 +1,4 @@
-﻿namespace Frends.ServiceNow.CreateRecord;
+namespace Frends.ServiceNow.CreateRecord;
 
 using System;
 using System.Collections.Generic;
@@ -6,15 +6,16 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.Linq;
 using System.Net;
+using System.Net.Http;
 using System.Net.Http.Headers;
+using System.Runtime.Caching;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using Newtonsoft.Json.Linq;
-using Newtonsoft.Json;
-using System.Net.Http;
-using System.Runtime.Caching;
 using Frends.ServiceNow.CreateRecord.Definitions;
+using Frends.ServiceNow.CreateRecord.Helpers;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 
 /// <summary>
 /// Main class of the Task.
@@ -32,54 +33,65 @@ public static class ServiceNow
     /// <param name="input">Input parameters.</param>
     /// <param name="options">Options parameters.</param>
     /// <param name="cancellationToken">Cancellation token given by Frends.</param>
-    /// <returns>Object { dynamic Body, Dictionary&lt;string, string&gt; Headers, int StatusCode }</returns>
+    /// <returns>object { bool Success, dynamic Body, Dictionary&lt;string, string&gt; Headers, int StatusCode, object Error { string Message, Exception AdditionalInfo } }</returns>
     public static async Task<Result> CreateRecord([PropertyTab] Input input, [PropertyTab] Options options, CancellationToken cancellationToken)
     {
-        if (string.IsNullOrEmpty(input.Url)) throw new ArgumentNullException("Parameter Url can not be empty.");
-
-        var httpClient = GetHttpClientForOptions(options);
-        var headers = GetHeaderDictionary(input.Headers, options);
-
-        string messageString = string.Empty;
-
-        switch (input.Format)
+        try
         {
-            case MessageFormat.JSON:
-                headers["Content-Type"] = "application/json";
-                messageString = input.Json;
-                break;
-            case MessageFormat.XML:
-                headers["Content-Type"] = "application/xml";
-                messageString = input.Xml;
-                break;
+            if (string.IsNullOrEmpty(input.Url)) throw new ArgumentNullException("Parameter Url can not be empty.");
+
+            var httpClient = GetHttpClientForOptions(options);
+            var headers = GetHeaderDictionary(input.Headers, options);
+
+            string messageString = string.Empty;
+
+            switch (input.Format)
+            {
+                case MessageFormat.JSON:
+                    headers["Content-Type"] = "application/json";
+                    messageString = input.Json;
+                    break;
+                case MessageFormat.XML:
+                    headers["Content-Type"] = "application/xml";
+                    messageString = input.Xml;
+                    break;
+            }
+
+            using var content = GetContent(messageString, headers);
+
+            using var responseMessage = await GetHttpRequestResponseAsync(
+                    httpClient,
+                    input.Url,
+                    content,
+                    headers,
+                    cancellationToken)
+                .ConfigureAwait(false);
+
+            var rbody = TryParseRequestStringResultAsJToken(await responseMessage.Content
+                .ReadAsStringAsync(cancellationToken)
+                .ConfigureAwait(false));
+            var rstatusCode = (int)responseMessage.StatusCode;
+            var rheaders = GetResponseHeaderDictionary(responseMessage.Headers, responseMessage.Content.Headers);
+            var response = new Result
+            {
+                Body = rbody,
+                Headers = rheaders,
+                StatusCode = rstatusCode,
+                Success = responseMessage.IsSuccessStatusCode,
+            };
+
+            if (!responseMessage.IsSuccessStatusCode && options.ThrowExceptionOnErrorResponse)
+            {
+                throw new WebException(
+                    $"Request to '{input.Url}' failed with status code {(int)responseMessage.StatusCode}. Response body: {response.Body}");
+            }
+
+            return response;
         }
-
-        using var content = GetContent(messageString, headers);
-
-        using var responseMessage = await GetHttpRequestResponseAsync(
-                httpClient,
-                input.Url,
-                content,
-                headers,
-                cancellationToken)
-            .ConfigureAwait(false);
-
-        dynamic response;
-
-        var rbody = TryParseRequestStringResultAsJToken(await responseMessage.Content
-            .ReadAsStringAsync(cancellationToken)
-            .ConfigureAwait(false));
-        var rstatusCode = (int)responseMessage.StatusCode;
-        var rheaders = GetResponseHeaderDictionary(responseMessage.Headers, responseMessage.Content.Headers);
-        response = new Result(rbody, rheaders, rstatusCode);
-
-        if (!responseMessage.IsSuccessStatusCode && options.ThrowExceptionOnErrorResponse)
+        catch (Exception ex)
         {
-            throw new WebException(
-                $"Request to '{input.Url}' failed with status code {(int)responseMessage.StatusCode}. Response body: {response.Body}");
+            return ex.Handle(options);
         }
-
-        return response;
     }
 
     internal static async Task<HttpResponseMessage> GetHttpRequestResponseAsync(

@@ -1,4 +1,4 @@
-﻿namespace Frends.ServiceNow.CreateRecord.Definitions;
+namespace Frends.ServiceNow.CreateRecord.Definitions;
 
 using System.Collections.Generic;
 
@@ -7,28 +7,33 @@ using System.Collections.Generic;
 /// </summary>
 public class Result
 {
-    internal Result(object body, Dictionary<string, string> headers, int statusCode)
-    {
-        Body = body;
-        Headers = headers;
-        StatusCode = statusCode;
-    }
-
     /// <summary>
     /// Body of response
     /// </summary>
     /// <example>{"id": "abcdefghijkl123456789",  "success": true,  "errors": []}</example>
-    public dynamic Body { get; private set; }
+    public dynamic Body { get; set; }
 
     /// <summary>
     /// Headers of response
     /// </summary>
     /// <example>{[ "content-type": "application/json", ... ]}</example>
-    public Dictionary<string, string> Headers { get; private set; }
+    public Dictionary<string, string> Headers { get; set; }
 
     /// <summary>
     /// Statuscode of response
     /// </summary>
     /// <example>200</example>
-    public int StatusCode { get; private set; }
+    public int StatusCode { get; set; }
+
+    /// <summary>
+    /// Indicates whether the record was created successfully.
+    /// </summary>
+    /// <example>true</example>
+    public bool Success { get; set; }
+
+    /// <summary>
+    /// Error that occurred while creating the record, or null on success.
+    /// </summary>
+    /// <example>object { string Message, Exception AdditionalInfo }</example>
+    public Error Error { get; set; }
 }
