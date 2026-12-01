@@ -48,7 +48,7 @@ internal static class ErrorHandler
             ? exception.Message
             : $"{customMessage}: {exception.Message}";
 
-        return new Result(null, null, 0)
+        return new Result
         {
             Success = false,
             Error = new Error

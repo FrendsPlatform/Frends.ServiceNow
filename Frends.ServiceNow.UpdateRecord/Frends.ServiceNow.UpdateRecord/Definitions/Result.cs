@@ -1,4 +1,4 @@
-﻿namespace Frends.ServiceNow.UpdateRecord.Definitions;
+namespace Frends.ServiceNow.UpdateRecord.Definitions;
 
 using System.Collections.Generic;
 
@@ -7,7 +7,7 @@ using System.Collections.Generic;
 /// </summary>
 public class Result
 {
-    internal Result(object body, Dictionary<string, string> headers, int statusCode)
+    internal Result(object body = null, Dictionary<string, string> headers = null, int statusCode = 0)
     {
         Body = body;
         Headers = headers;
