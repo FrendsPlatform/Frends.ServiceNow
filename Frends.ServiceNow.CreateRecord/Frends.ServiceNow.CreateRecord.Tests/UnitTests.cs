@@ -9,13 +9,13 @@ using NUnit.Framework.Legacy;
 [TestFixture]
 internal class UnitTests
 {
-    private static readonly string BaseUrl = Environment.GetEnvironmentVariable("Frends_ServiceNow_Url");
+    private static readonly string BaseUrl = TestEnvironment.GetEnvVar("Frends_ServiceNow_Url");
     private static readonly string OAuthUser = "oauth.user";
-    private static readonly string OAuthPass = Environment.GetEnvironmentVariable("Frends_ServiceNow_OAuthPass");
-    private static readonly string ClientId = Environment.GetEnvironmentVariable("Frends_ServiceNow_ClientId");
-    private static readonly string ClientSecret = Environment.GetEnvironmentVariable("Frends_ServiceNow_ClientSecret");
+    private static readonly string OAuthPass = TestEnvironment.GetEnvVar("Frends_ServiceNow_OAuthPass");
+    private static readonly string ClientId = TestEnvironment.GetEnvVar("Frends_ServiceNow_ClientId");
+    private static readonly string ClientSecret = TestEnvironment.GetEnvVar("Frends_ServiceNow_ClientSecret");
     private static readonly string BasicUser = "basicauth.user";
-    private static readonly string BasicPass = Environment.GetEnvironmentVariable("Frends_ServiceNow_BasicPass");
+    private static readonly string BasicPass = TestEnvironment.GetEnvVar("Frends_ServiceNow_BasicPass");
 
     private string accessToken;
     private Input input;
