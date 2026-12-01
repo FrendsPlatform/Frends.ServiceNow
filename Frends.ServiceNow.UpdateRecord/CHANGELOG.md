@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.2.0] - 2026-12-01
+### Changed
+- Added support for .NET 8 and .NET 10 while retaining .NET 6 compatibility.
+- Added success and error details to the response and options for returning failures instead of throwing them.
+
 ## [1.1.0] - 2025-03-18
 ### Changed
 - Update packages:

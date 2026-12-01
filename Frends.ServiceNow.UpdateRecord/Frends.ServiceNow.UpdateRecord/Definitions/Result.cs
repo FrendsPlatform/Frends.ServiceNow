@@ -12,7 +12,20 @@ public class Result
         Body = body;
         Headers = headers;
         StatusCode = statusCode;
+        Success = true;
     }
+
+    /// <summary>
+    /// Indicates whether the record was updated successfully.
+    /// </summary>
+    /// <example>true</example>
+    public bool Success { get; internal set; }
+
+    /// <summary>
+    /// Details of a failed update, or null on success.
+    /// </summary>
+    /// <example>object { string Message, Exception AdditionalInfo }</example>
+    public Error Error { get; internal set; }
 
     /// <summary>
     /// Body of response.
