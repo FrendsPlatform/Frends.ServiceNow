@@ -1,19 +1,20 @@
-﻿namespace Frends.ServiceNow.GetRecord;
+namespace Frends.ServiceNow.GetRecord;
 
-using System.Collections.Generic;
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
 using System.Net;
+using System.Net.Http;
 using System.Net.Http.Headers;
+using System.Runtime.Caching;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using Newtonsoft.Json.Linq;
-using Newtonsoft.Json;
-using System.Net.Http;
-using System.Runtime.Caching;
 using Frends.ServiceNow.GetRecord.Definitions;
+using Frends.ServiceNow.GetRecord.Helpers;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 
 /// <summary>
 /// Main class of the Task.
@@ -28,40 +29,45 @@ public static class ServiceNow
     /// Frends Task for retrieving records from ServiceNow.
     /// [Documentation](https://tasks.frends.com/tasks/frends-tasks/Frends.ServiceNow.GetRecord).
     /// </summary>
-    /// <param name="input">What to repeat.</param>
-    /// <param name="options">Define if repeated multiple times. </param>
+    /// <param name="input">ServiceNow record request details.</param>
+    /// <param name="options">Request and failure-handling options.</param>
     /// <param name="cancellationToken">Cancellation token given by Frends.</param>
-    /// <returns>Object { dynamic Body, Dictionary(string, string) Headers, int StatusCode }</returns>
+    /// <returns>object { bool Success, dynamic Body, Dictionary(string, string) Headers, int StatusCode, object Error { string Message, Exception AdditionalInfo } }</returns>
     public static async Task<Result> GetRecord([PropertyTab] Input input, [PropertyTab] Options options, CancellationToken cancellationToken)
     {
-        if (string.IsNullOrEmpty(input.Url)) throw new ArgumentNullException("Url can not be empty.");
-
-        var httpClient = GetHttpClientForOptions(options);
-        var headers = GetHeaderDictionary(input.Headers, options);
-
-        using var responseMessage = await GetHttpRequestResponseAsync(
-                httpClient,
-                input.Url,
-                headers,
-                cancellationToken)
-            .ConfigureAwait(false);
-
-        dynamic response;
-
-        var rbody = TryParseRequestStringResultAsJToken(await responseMessage.Content
-            .ReadAsStringAsync(cancellationToken)
-            .ConfigureAwait(false));
-        var rstatusCode = (int)responseMessage.StatusCode;
-        var rheaders = GetResponseHeaderDictionary(responseMessage.Headers, responseMessage.Content.Headers);
-        response = new Result(rbody, rheaders, rstatusCode);
-
-        if (!responseMessage.IsSuccessStatusCode && options.ThrowExceptionOnErrorResponse)
+        try
         {
-            throw new WebException(
-                $"Request to '{input.Url}' failed with status code {(int)responseMessage.StatusCode}. Response body: {response.Body}");
-        }
+            if (string.IsNullOrEmpty(input.Url)) throw new ArgumentNullException("Url can not be empty.");
 
-        return response;
+            var httpClient = GetHttpClientForOptions(options);
+            var headers = GetHeaderDictionary(input.Headers, options);
+
+            using var responseMessage = await GetHttpRequestResponseAsync(
+                    httpClient,
+                    input.Url,
+                    headers,
+                    cancellationToken)
+                .ConfigureAwait(false);
+
+            var rbody = TryParseRequestStringResultAsJToken(await responseMessage.Content
+                .ReadAsStringAsync(cancellationToken)
+                .ConfigureAwait(false));
+            var rstatusCode = (int)responseMessage.StatusCode;
+            var rheaders = GetResponseHeaderDictionary(responseMessage.Headers, responseMessage.Content.Headers);
+            var response = new Result(rbody, rheaders, rstatusCode);
+
+            if (!responseMessage.IsSuccessStatusCode && options.ThrowExceptionOnErrorResponse)
+            {
+                throw new WebException(
+                    $"Request to '{input.Url}' failed with status code {(int)responseMessage.StatusCode}. Response body: {response.Body}");
+            }
+
+            return response;
+        }
+        catch (Exception ex)
+        {
+            return ex.Handle(options);
+        }
     }
 
     internal static object TryParseRequestStringResultAsJToken(string response)
