@@ -17,7 +17,7 @@ public class Options
     /// <summary>
     /// Username for basic authentication.
     /// </summary>
-    /// <example>Username</example>
+    /// <example>integration.user</example>
     [UIHint(nameof(Authentication), "", Authentication.Basic)]
     public string Username { get; set; }
 
@@ -32,7 +32,7 @@ public class Options
     /// <summary>
     /// Bearer token to be used for request. Token will be added as Authorization header.
     /// </summary>
-    /// <example>Token123</example>
+    /// <example>sample-access-token</example>
     [PasswordPropertyText]
     [UIHint(nameof(Authentication), "", Authentication.OAuth)]
     public string Token { get; set; }

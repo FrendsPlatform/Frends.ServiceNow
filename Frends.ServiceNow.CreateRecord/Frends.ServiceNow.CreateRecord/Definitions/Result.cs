@@ -10,19 +10,19 @@ public class Result
     /// <summary>
     /// Body of response
     /// </summary>
-    /// <example>{"id": "abcdefghijkl123456789",  "success": true,  "errors": []}</example>
+    /// <example>{"result":{"sys_id":"abcdefghijkl123456789"}}</example>
     public dynamic Body { get; set; }
 
     /// <summary>
     /// Headers of response
     /// </summary>
-    /// <example>{[ "content-type": "application/json", ... ]}</example>
+    /// <example>{"content-type": "application/json"}</example>
     public Dictionary<string, string> Headers { get; set; }
 
     /// <summary>
     /// Statuscode of response
     /// </summary>
-    /// <example>200</example>
+    /// <example>201</example>
     public int StatusCode { get; set; }
 
     /// <summary>
