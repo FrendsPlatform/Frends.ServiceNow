@@ -36,10 +36,10 @@ public static class ServiceNow
     /// <returns>object { bool Success, dynamic Body, Dictionary&lt;string, string&gt; Headers, int StatusCode, object Error { string Message, Exception AdditionalInfo } }</returns>
     public static async Task<Result> CreateRecord([PropertyTab] Input input, [PropertyTab] Options options, CancellationToken cancellationToken)
     {
+        if (string.IsNullOrEmpty(input.Url)) throw new ArgumentNullException("Parameter Url can not be empty.");
+
         try
         {
-            if (string.IsNullOrEmpty(input.Url)) throw new ArgumentNullException("Parameter Url can not be empty.");
-
             var httpClient = GetHttpClientForOptions(options);
             var headers = GetHeaderDictionary(input.Headers, options);
 

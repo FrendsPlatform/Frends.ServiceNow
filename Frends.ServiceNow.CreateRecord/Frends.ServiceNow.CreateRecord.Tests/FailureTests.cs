@@ -12,36 +12,54 @@ internal class FailureTests
     [Test]
     public async Task CreateRecord_ReturnsFailure_WhenThrowingIsDisabled()
     {
-        var input = new Input { Url = string.Empty };
-        var options = new Options { ThrowErrorOnFailure = false, ErrorMessageOnFailure = "Unable to create the ServiceNow record" };
+        var input = new Input { Url = "not-a-valid-uri", Headers = Array.Empty<Header>() };
+        var options = new Options
+        {
+            ThrowErrorOnFailure = false,
+            ErrorMessageOnFailure = "Unable to create the ServiceNow record",
+            ConnectionTimeoutSeconds = 30,
+        };
 
         var result = await ServiceNow.CreateRecord(input, options, CancellationToken.None);
 
         Assert.That(result.Success, Is.False);
         Assert.That(result.Error.Message, Does.StartWith("Unable to create the ServiceNow record:"));
-        Assert.That(result.Error.AdditionalInfo, Is.TypeOf<ArgumentNullException>());
+        Assert.That(result.Error.AdditionalInfo, Is.TypeOf<UriFormatException>());
     }
 
     [Test]
     public void CreateRecord_ThrowsOriginalException_ByDefault()
     {
-        var input = new Input { Url = string.Empty };
+        var input = new Input { Url = "not-a-valid-uri", Headers = Array.Empty<Header>() };
 
-        Assert.ThrowsAsync<ArgumentNullException>(async () =>
-            await ServiceNow.CreateRecord(input, new Options(), CancellationToken.None));
+        Assert.ThrowsAsync<UriFormatException>(async () =>
+            await ServiceNow.CreateRecord(input, new Options { ConnectionTimeoutSeconds = 30 }, CancellationToken.None));
     }
 
     [Test]
     public void CreateRecord_ThrowsCustomMessage_WhenConfigured()
     {
-        var input = new Input { Url = string.Empty };
-        var options = new Options { ErrorMessageOnFailure = "Unable to create the ServiceNow record" };
+        var input = new Input { Url = "not-a-valid-uri", Headers = Array.Empty<Header>() };
+        var options = new Options
+        {
+            ErrorMessageOnFailure = "Unable to create the ServiceNow record",
+            ConnectionTimeoutSeconds = 30,
+        };
 
         var exception = Assert.ThrowsAsync<Exception>(async () =>
             await ServiceNow.CreateRecord(input, options, CancellationToken.None));
 
         Assert.That(exception.Message, Is.EqualTo("Unable to create the ServiceNow record"));
-        Assert.That(exception.InnerException, Is.TypeOf<ArgumentNullException>());
+        Assert.That(exception.InnerException, Is.TypeOf<UriFormatException>());
+    }
+
+    [Test]
+    public void CreateRecord_PreservesEmptyUrlValidation()
+    {
+        var input = new Input { Url = string.Empty };
+
+        Assert.ThrowsAsync<ArgumentNullException>(async () =>
+            await ServiceNow.CreateRecord(input, new Options { ThrowErrorOnFailure = false }, CancellationToken.None));
     }
 
     [Test]
