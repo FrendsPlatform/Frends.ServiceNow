@@ -1,4 +1,4 @@
-﻿namespace Frends.ServiceNow.DeleteRecord;
+namespace Frends.ServiceNow.DeleteRecord;
 
 using System;
 using System.Net.Http;
