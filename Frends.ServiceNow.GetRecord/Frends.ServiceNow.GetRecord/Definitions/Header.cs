@@ -1,4 +1,4 @@
-﻿namespace Frends.ServiceNow.GetRecord.Definitions;
+namespace Frends.ServiceNow.GetRecord.Definitions;
 
 /// <summary>
 /// Request header.
@@ -6,12 +6,14 @@
 public class Header
 {
     /// <summary>
-    /// Name of header.
+    /// Gets or sets the name of the header.
     /// </summary>
+    /// <example>Accept</example>
     public string Name { get; set; }
 
     /// <summary>
-    /// Value of header.
+    /// Gets or sets the value of the header.
     /// </summary>
+    /// <example>application/json</example>
     public string Value { get; set; }
 }

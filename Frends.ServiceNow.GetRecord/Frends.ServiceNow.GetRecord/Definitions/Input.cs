@@ -1,4 +1,4 @@
-﻿namespace Frends.ServiceNow.GetRecord.Definitions;
+namespace Frends.ServiceNow.GetRecord.Definitions;
 
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
@@ -9,7 +9,7 @@ using System.ComponentModel.DataAnnotations;
 public class Input
 {
     /// <summary>
-    /// The URL with protocol and path to the ServiceNow instance. You can include query parameters directly in the url.
+    /// Gets or sets the URL with protocol and path to the ServiceNow instance. You can include query parameters directly in the URL.
     /// </summary>
     /// <example>https://dev123456.service-now.com/api/now/table/{tableName}/{sys_id}</example>
     [DefaultValue("https://dev123456.service-now.com/api/now/table/{tableName}/{sys_id}")]
@@ -17,7 +17,7 @@ public class Input
     public string Url { get; set; }
 
     /// <summary>
-    /// List of HTTP headers to be added to the request.
+    /// Gets or sets the list of HTTP headers to be added to the request.
     /// </summary>
     /// <example>Name: Content-Type, Value: application/json</example>
     public Header[] Headers { get; set; }
