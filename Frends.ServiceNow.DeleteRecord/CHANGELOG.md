@@ -2,10 +2,9 @@
 
 ## [1.2.0] - 2026-12-01
 ### Changed
-- Target frameworks are now .NET 8 and .NET 10 only; .NET 6 support was dropped.
-- Replaced workflows with the current FrendsTasks template workflows.
-- Tests now load secrets from a git-ignored `.env` file using dotenv.net.
-- Added success and error details to the delete result, with options to return failures or customize thrown error messages.
+- Added support for .NET 8 and .NET 10 and dropped support for all other target frameworks (including .NET 6).
+- Added `Success` and `Error` to the `Result` tab
+- Added `ThrowErrorOnFailure` and `ErrorMessageOnFailure` to `Options` tab to optionally return failures instead of throwing and to customize failure messages.
 
 ## [1.1.0] - 2025-03-18
 ### Changed
