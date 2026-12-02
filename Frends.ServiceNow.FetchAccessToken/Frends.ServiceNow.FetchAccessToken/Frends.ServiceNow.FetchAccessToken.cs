@@ -1,16 +1,16 @@
-﻿namespace Frends.ServiceNow.FetchAccessToken;
+namespace Frends.ServiceNow.FetchAccessToken;
 
-using System.Collections.Generic;
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Net;
-using System.Threading;
-using System.Threading.Tasks;
-using Newtonsoft.Json.Linq;
-using Newtonsoft.Json;
 using System.Net.Http;
 using System.Runtime.Caching;
+using System.Threading;
+using System.Threading.Tasks;
 using Frends.ServiceNow.FetchAccessToken.Definitions;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 
 /// <summary>
 /// Main class of the Task.

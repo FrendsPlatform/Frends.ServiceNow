@@ -1,4 +1,4 @@
-﻿namespace Frends.ServiceNow.FetchAccessToken;
+namespace Frends.ServiceNow.FetchAccessToken;
 
 using System.Net.Http;
 using Frends.ServiceNow.FetchAccessToken.Definitions;

@@ -1,4 +1,4 @@
-﻿namespace Frends.ServiceNow.FetchAccessToken.Definitions;
+namespace Frends.ServiceNow.FetchAccessToken.Definitions;
 
 /// <summary>
 /// Custom property class for customly made url encoded message.

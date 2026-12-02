@@ -1,4 +1,4 @@
-﻿namespace Frends.ServiceNow.FetchAccessToken.Definitions;
+namespace Frends.ServiceNow.FetchAccessToken.Definitions;
 
 /// <summary>
 /// Possible grant type options for fetching access token to ServiceNow.

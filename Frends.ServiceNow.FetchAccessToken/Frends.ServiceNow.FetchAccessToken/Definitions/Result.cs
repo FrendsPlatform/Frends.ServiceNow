@@ -1,4 +1,4 @@
-﻿namespace Frends.ServiceNow.FetchAccessToken.Definitions;
+namespace Frends.ServiceNow.FetchAccessToken.Definitions;
 
 /// <summary>
 /// Result class usually contains properties of the return object.
