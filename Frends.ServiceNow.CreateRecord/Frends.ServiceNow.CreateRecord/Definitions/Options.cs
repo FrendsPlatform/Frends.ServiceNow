@@ -1,4 +1,4 @@
-﻿namespace Frends.ServiceNow.CreateRecord.Definitions;
+namespace Frends.ServiceNow.CreateRecord.Definitions;
 
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
@@ -17,7 +17,7 @@ public class Options
     /// <summary>
     /// Username for basic authentication.
     /// </summary>
-    /// <example>Username</example>
+    /// <example>integration.user</example>
     [UIHint(nameof(Authentication), "", Authentication.Basic)]
     public string Username { get; set; }
 
@@ -32,7 +32,7 @@ public class Options
     /// <summary>
     /// Bearer token to be used for request. Token will be added as Authorization header.
     /// </summary>
-    /// <example>Token123</example>
+    /// <example>sample-access-token</example>
     [PasswordPropertyText]
     [UIHint(nameof(Authentication), "", Authentication.OAuth)]
     public string Token { get; set; }
@@ -75,4 +75,19 @@ public class Options
     /// <example>true</example>
     [DefaultValue(true)]
     public bool AutomaticCookieHandling { get; set; } = true;
+
+    /// <summary>
+    /// Whether to throw an exception when creating a record fails.
+    /// </summary>
+    /// <example>true</example>
+    [DefaultValue(true)]
+    public bool ThrowErrorOnFailure { get; set; } = true;
+
+    /// <summary>
+    /// Overrides the error message when creating a record fails.
+    /// </summary>
+    /// <example>Unable to create the ServiceNow record</example>
+    [DisplayFormat(DataFormatString = "Text")]
+    [DefaultValue("")]
+    public string ErrorMessageOnFailure { get; set; } = string.Empty;
 }
