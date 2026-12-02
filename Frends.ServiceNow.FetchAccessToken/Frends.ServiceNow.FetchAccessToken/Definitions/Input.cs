@@ -1,4 +1,4 @@
-﻿namespace Frends.ServiceNow.FetchAccessToken.Definitions;
+namespace Frends.ServiceNow.FetchAccessToken.Definitions;
 
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
