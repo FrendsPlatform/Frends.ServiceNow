@@ -10,6 +10,7 @@ public interface IHttpClientFactory
     /// <summary>
     /// Create client
     /// </summary>
+    /// <param name="options">Task options used to configure the client.</param>
     /// <returns>HttpClient object</returns>
     HttpClient CreateClient(Options options);
 }

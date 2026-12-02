@@ -9,6 +9,7 @@ using System.Runtime.Caching;
 using System.Threading;
 using System.Threading.Tasks;
 using Frends.ServiceNow.FetchAccessToken.Definitions;
+using Frends.ServiceNow.FetchAccessToken.Helpers;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
@@ -28,31 +29,44 @@ public static class ServiceNow
     /// <param name="input">Input parameters.</param>
     /// <param name="options">Options parameters.</param>
     /// <param name="cancellationToken">Cancellation token given by Frends.</param>
-    /// <returns>Object { dynamic Body, int StatusCode }</returns>
+    /// <returns>object { bool Success, dynamic Body, int StatusCode, object Error { string Message, Exception AdditionalInfo } }</returns>
     public static async Task<Result> FetchAccessToken([PropertyTab] Input input, [PropertyTab] Options options, CancellationToken cancellationToken)
     {
-        var httpClient = GetHttpClientForOptions(options);
-
-        FormUrlEncodedContent content = GetHttpContent(input);
-
-        using var responseMessage = await GetHttpRequestResponseAsync(
-                httpClient,
-                $"{input.Url}/oauth_token.do",
-                content,
-                cancellationToken)
-            .ConfigureAwait(false);
-
-        var rBody = TryParseRequestStringResultAsJToken(await responseMessage.Content
-            .ReadAsStringAsync(cancellationToken)
-            .ConfigureAwait(false));
-
-        if (!responseMessage.IsSuccessStatusCode && options.ThrowExceptionOnErrorResponse)
+        try
         {
-            throw new WebException(
-                $"Request to '{input.Url}' failed with status code {(int)responseMessage.StatusCode}. Response body: {rBody}");
-        }
+            var httpClient = GetHttpClientForOptions(options);
 
-        return new Result(rBody, (int)responseMessage.StatusCode);
+            FormUrlEncodedContent content = GetHttpContent(input);
+
+            using var responseMessage = await GetHttpRequestResponseAsync(
+                    httpClient,
+                    $"{input.Url}/oauth_token.do",
+                    content,
+                    cancellationToken)
+                .ConfigureAwait(false);
+
+            var rBody = TryParseRequestStringResultAsJToken(await responseMessage.Content
+                .ReadAsStringAsync(cancellationToken)
+                .ConfigureAwait(false));
+
+            if (!responseMessage.IsSuccessStatusCode && options.ThrowExceptionOnErrorResponse)
+            {
+                throw new WebException(
+                    $"Request to '{input.Url}' failed with status code {(int)responseMessage.StatusCode}. Response body: {rBody}");
+            }
+
+            return new Result
+            {
+                Success = responseMessage.IsSuccessStatusCode,
+                Body = rBody,
+                StatusCode = (int)responseMessage.StatusCode,
+                Error = null,
+            };
+        }
+        catch (Exception ex)
+        {
+            return ex.Handle(options);
+        }
     }
 
     internal static object TryParseRequestStringResultAsJToken(string response)
