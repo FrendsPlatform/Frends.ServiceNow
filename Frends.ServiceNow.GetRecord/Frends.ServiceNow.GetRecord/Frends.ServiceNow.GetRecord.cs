@@ -38,14 +38,14 @@ public static class ServiceNow
     {
         try
         {
-            if (string.IsNullOrEmpty(connection.Url)) throw new ArgumentNullException("Url can not be empty.");
+            if (string.IsNullOrEmpty(input.Url)) throw new ArgumentNullException("Url can not be empty.");
 
             var httpClient = GetHttpClientForOptions(connection, options);
             var headers = GetHeaderDictionary(input.Headers, connection);
 
             using var responseMessage = await GetHttpRequestResponseAsync(
                     httpClient,
-                    connection.Url,
+                    input.Url,
                     headers,
                     cancellationToken)
                 .ConfigureAwait(false);
@@ -60,7 +60,7 @@ public static class ServiceNow
             if (!responseMessage.IsSuccessStatusCode && options.ThrowExceptionOnErrorResponse)
             {
                 throw new WebException(
-                    $"Request to '{connection.Url}' failed with status code {(int)responseMessage.StatusCode}. Response body: {response.Body}");
+                    $"Request to '{input.Url}' failed with status code {(int)responseMessage.StatusCode}. Response body: {response.Body}");
             }
 
             return response;

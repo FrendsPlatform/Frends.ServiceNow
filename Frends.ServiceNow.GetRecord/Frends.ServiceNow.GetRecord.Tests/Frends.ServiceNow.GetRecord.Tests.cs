@@ -31,6 +31,7 @@ internal class TestClass : TestBase
     {
         _input = new Input
         {
+            Url = BaseUrl + "/api/now/table/incident",
             Headers = new Header[]
             {
                 new Header { Name = "Content-Type", Value = "application/json" },
@@ -39,7 +40,6 @@ internal class TestClass : TestBase
 
         _connection = new Connection
         {
-            Url = BaseUrl + "/api/now/table/incident",
             Authentication = Authentication.OAuth,
             Token = _accessToken,
         };
