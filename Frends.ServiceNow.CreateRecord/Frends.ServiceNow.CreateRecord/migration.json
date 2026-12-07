@@ -1,0 +1,12 @@
+[
+  {
+    "Task": "Frends.ServiceNow.CreateRecord",
+    "Migrations": [
+      {
+        "Version": "2.0.0",
+        "Description": "Move Input.Url and Options.Authentication, Options.Username, Options.Password, and Options.Token to the Connection tab. Select the same URL and authentication values on Connection.",
+        "Migration": []
+      }
+    ]
+  }
+]

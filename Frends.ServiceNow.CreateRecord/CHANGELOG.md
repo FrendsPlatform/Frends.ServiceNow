@@ -1,7 +1,10 @@
 # Changelog
 
-## [1.2.0] - 2026-12-01
+## [2.0.0] - 2026-12-07
 ### Changed
+- **[Breaking Change]** Moved the ServiceNow URL and authentication settings from Input/Options to the Connection tab.
+- Added an Error object to returned unsuccessful HTTP responses when `ThrowExceptionOnErrorResponse` is false.
+- **[Breaking Change]** When `ThrowExceptionOnErrorResponse` is true, unsuccessful HTTP responses are handled according to `ThrowErrorOnFailure`: thrown when true, returned as a failed Result when false.
 - Added support for .NET 8 and .NET 10 and dropped support for all other target frameworks (including .NET 6).
 - Added `Success` and `Error` to the `Result` tab
 - Added `ThrowErrorOnFailure` and `ErrorMessageOnFailure` to `Options` tab to optionally return failures instead of throwing and to customize failure messages.

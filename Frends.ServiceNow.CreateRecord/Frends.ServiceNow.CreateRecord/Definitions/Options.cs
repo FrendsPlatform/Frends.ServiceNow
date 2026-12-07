@@ -9,35 +9,6 @@ using System.ComponentModel.DataAnnotations;
 public class Options
 {
     /// <summary>
-    /// Method of authenticating request. By default, ServiceNow REST APIs use basic authentication or OAuth.
-    /// </summary>
-    /// <example>OAuth</example>
-    public Authentication Authentication { get; set; }
-
-    /// <summary>
-    /// Username for basic authentication.
-    /// </summary>
-    /// <example>integration.user</example>
-    [UIHint(nameof(Authentication), "", Authentication.Basic)]
-    public string Username { get; set; }
-
-    /// <summary>
-    /// Password for the user.
-    /// </summary>
-    /// <example>Password123</example>
-    [PasswordPropertyText]
-    [UIHint(nameof(Authentication), "", Authentication.Basic)]
-    public string Password { get; set; }
-
-    /// <summary>
-    /// Bearer token to be used for request. Token will be added as Authorization header.
-    /// </summary>
-    /// <example>sample-access-token</example>
-    [PasswordPropertyText]
-    [UIHint(nameof(Authentication), "", Authentication.OAuth)]
-    public string Token { get; set; }
-
-    /// <summary>
     /// Timeout in seconds to be used for the connection and operation.
     /// </summary>
     /// <example>30</example>
@@ -58,15 +29,17 @@ public class Options
     public bool AllowInvalidCertificate { get; set; }
 
     /// <summary>
-    /// Some Api's return faulty content-type charset header. This setting overrides the returned charset.
+    /// Some APIs return a faulty content-type charset header. This setting overrides the returned charset.
     /// </summary>
     /// <example>true</example>
     public bool AllowInvalidResponseContentTypeCharSet { get; set; }
 
     /// <summary>
-    /// Throw exception if return code of request is not successfull.
+    /// Treat an unsuccessful HTTP status code as a failure. The failure is then handled according to ThrowErrorOnFailure.
+    /// When false, the response is returned with Success set to false and Error populated.
     /// </summary>
-    /// <example>true</example>
+    /// <example>false</example>
+    [DefaultValue(false)]
     public bool ThrowExceptionOnErrorResponse { get; set; }
 
     /// <summary>
@@ -84,7 +57,7 @@ public class Options
     public bool ThrowErrorOnFailure { get; set; } = true;
 
     /// <summary>
-    /// Overrides the error message when creating a record fails.
+    /// Prefixes the returned error message when ThrowErrorOnFailure is false, or overrides the message of the thrown exception when it is true.
     /// </summary>
     /// <example>Unable to create the ServiceNow record</example>
     [DisplayFormat(DataFormatString = "Text")]

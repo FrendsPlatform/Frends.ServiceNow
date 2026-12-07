@@ -37,6 +37,18 @@ The tests run against a live ServiceNow instance. A free Personal Developer Inst
    - Auth Scope: `useraccount` (without it the Table API returns `Access to unscoped api is not allowed`)
    - Save, then copy the generated **Client ID** and **Client Secret**.
 
+#### Configure test credentials
+
+Copy `.env.example` to `.env` and replace the example values with your PDI credentials:
+
+Keep `.env` local; do not commit real credentials.
+
+Run the tests from this directory:
+
+```shell
+dotnet test
+```
+
 ### Create a NuGet package
 
 `dotnet pack --configuration Release`

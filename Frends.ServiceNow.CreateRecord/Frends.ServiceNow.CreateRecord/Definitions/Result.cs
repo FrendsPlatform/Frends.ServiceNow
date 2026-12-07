@@ -8,6 +8,12 @@ using System.Collections.Generic;
 public class Result
 {
     /// <summary>
+    /// Indicates whether the record was created successfully.
+    /// </summary>
+    /// <example>true</example>
+    public bool Success { get; set; }
+
+    /// <summary>
     /// Body of response
     /// </summary>
     /// <example>{"result":{"sys_id":"abcdefghijkl123456789"}}</example>
@@ -24,12 +30,6 @@ public class Result
     /// </summary>
     /// <example>201</example>
     public int StatusCode { get; set; }
-
-    /// <summary>
-    /// Indicates whether the record was created successfully.
-    /// </summary>
-    /// <example>true</example>
-    public bool Success { get; set; }
 
     /// <summary>
     /// Error that occurred while creating the record, or null on success.

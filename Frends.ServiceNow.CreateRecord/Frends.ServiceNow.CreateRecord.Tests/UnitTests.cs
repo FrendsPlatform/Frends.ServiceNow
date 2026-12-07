@@ -19,6 +19,7 @@ internal class UnitTests
 
     private string accessToken;
     private Input input;
+    private Connection connection;
     private Options options;
 
     [OneTimeSetUp]
@@ -32,59 +33,62 @@ internal class UnitTests
     {
         input = new Input
         {
-            Url = BaseUrl + "/api/now/table/incident",
             Format = MessageFormat.JSON,
             Json = @"{""short_description"":""Hello World"",""caller_id"":""oauth.user""}",
             Headers = Array.Empty<Header>(),
         };
 
-        options = new Options
+        connection = new Connection
         {
             Authentication = Authentication.OAuth,
+            Url = BaseUrl + "/api/now/table/incident",
             Token = accessToken,
+        };
+
+        options = new Options
+        {
             AllowInvalidCertificate = true,
             AllowInvalidResponseContentTypeCharSet = true,
             AutomaticCookieHandling = true,
             ConnectionTimeoutSeconds = 30,
             FollowRedirects = true,
-            ThrowExceptionOnErrorResponse = true,
         };
     }
 
     [Test]
     public async Task ServiceNow_TestOauth()
     {
-        var result = await ServiceNow.CreateRecord(input, options, default);
+        var result = await ServiceNow.CreateRecord(input, connection, options, default);
         ClassicAssert.AreEqual(201, result.StatusCode);
         ClassicAssert.IsNotNull(result.Body);
         ClassicAssert.IsTrue(result.Success);
         ClassicAssert.IsNull(result.Error);
 
-        await Helpers.DeleteCreatedRecord($"{input.Url}/{result.Body.result.sys_id}", accessToken);
+        await Helpers.DeleteCreatedRecord($"{connection.Url}/{result.Body.result.sys_id}", accessToken);
     }
 
     [Test]
     public async Task ServiceNow_TestBasic()
     {
-        options.Authentication = Authentication.Basic;
-        options.Token = null;
-        options.Username = BasicUser;
-        options.Password = BasicPass;
-        var result = await ServiceNow.CreateRecord(input, options, default);
+        connection.Authentication = Authentication.Basic;
+        connection.Token = null;
+        connection.Username = BasicUser;
+        connection.Password = BasicPass;
+        var result = await ServiceNow.CreateRecord(input, connection, options, default);
         ClassicAssert.AreEqual(201, result.StatusCode);
         ClassicAssert.IsNotNull(result.Body);
 
-        await Helpers.DeleteCreatedRecord($"{input.Url}/{result.Body.result.sys_id}", accessToken);
+        await Helpers.DeleteCreatedRecord($"{connection.Url}/{result.Body.result.sys_id}", accessToken);
     }
 
     [Test]
     public async Task ServiceNow_TestCreateWithJson()
     {
-        var result = await ServiceNow.CreateRecord(input, options, default);
+        var result = await ServiceNow.CreateRecord(input, connection, options, default);
         ClassicAssert.AreEqual(201, result.StatusCode);
         ClassicAssert.IsNotNull(result.Body);
 
-        await Helpers.DeleteCreatedRecord($"{input.Url}/{result.Body.result.sys_id}", accessToken);
+        await Helpers.DeleteCreatedRecord($"{connection.Url}/{result.Body.result.sys_id}", accessToken);
     }
 
     [Test]
@@ -102,10 +106,10 @@ internal class UnitTests
             {
                 new Header { Name = "Content-Type", Value = "application/xml" },
             };
-        var result = await ServiceNow.CreateRecord(input, options, default);
+        var result = await ServiceNow.CreateRecord(input, connection, options, default);
         ClassicAssert.AreEqual(201, result.StatusCode);
         ClassicAssert.IsNotNull(result.Body);
 
-        await Helpers.DeleteCreatedRecord($"{input.Url}/{result.Body.result.sys_id}", accessToken);
+        await Helpers.DeleteCreatedRecord($"{connection.Url}/{result.Body.result.sys_id}", accessToken);
     }
 }

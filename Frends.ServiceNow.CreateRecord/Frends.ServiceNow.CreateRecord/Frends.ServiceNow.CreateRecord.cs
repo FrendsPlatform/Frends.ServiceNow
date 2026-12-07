@@ -24,24 +24,32 @@ public static class ServiceNow
 {
     private static readonly IHttpClientFactory ClientFactory = new HttpClientFactory();
     private static readonly ObjectCache ClientCache = MemoryCache.Default;
-    private static readonly CacheItemPolicy CachePolicy = new CacheItemPolicy() { SlidingExpiration = TimeSpan.FromHours(1) };
+
+    private static readonly CacheItemPolicy CachePolicy =
+        new CacheItemPolicy() { SlidingExpiration = TimeSpan.FromHours(1) };
 
     /// <summary>
     /// Frends Task for creating records from ServiceNow.
     /// [Documentation](https://tasks.frends.com/tasks/frends-tasks/Frends.ServiceNow.CreateRecord).
     /// </summary>
     /// <param name="input">Input parameters.</param>
+    /// <param name="connection">Connection parameters.</param>
     /// <param name="options">Options parameters.</param>
     /// <param name="cancellationToken">Cancellation token given by Frends.</param>
     /// <returns>object { bool Success, dynamic Body, Dictionary&lt;string, string&gt; Headers, int StatusCode, object Error { string Message, Exception AdditionalInfo } }</returns>
-    public static async Task<Result> CreateRecord([PropertyTab] Input input, [PropertyTab] Options options, CancellationToken cancellationToken)
+    public static async Task<Result> CreateRecord(
+        [PropertyTab] Input input,
+        [PropertyTab] Connection connection,
+        [PropertyTab] Options options,
+        CancellationToken cancellationToken)
     {
-        if (string.IsNullOrEmpty(input.Url)) throw new ArgumentNullException("Parameter Url can not be empty.");
-
         try
         {
+            if (string.IsNullOrEmpty(connection.Url))
+                throw new ArgumentNullException("Parameter Url can not be empty.");
+
             var httpClient = GetHttpClientForOptions(options);
-            var headers = GetHeaderDictionary(input.Headers, options);
+            var headers = GetHeaderDictionary(input.Headers, connection);
 
             string messageString = string.Empty;
 
@@ -61,30 +69,39 @@ public static class ServiceNow
 
             using var responseMessage = await GetHttpRequestResponseAsync(
                     httpClient,
-                    input.Url,
+                    connection.Url,
                     content,
                     headers,
                     cancellationToken)
                 .ConfigureAwait(false);
 
-            var rbody = TryParseRequestStringResultAsJToken(await responseMessage.Content
-                .ReadAsStringAsync(cancellationToken)
-                .ConfigureAwait(false));
+            var rbody = TryParseRequestStringResultAsJToken(
+                await responseMessage.Content
+                    .ReadAsStringAsync(cancellationToken)
+                    .ConfigureAwait(false));
             var rstatusCode = (int)responseMessage.StatusCode;
             var rheaders = GetResponseHeaderDictionary(responseMessage.Headers, responseMessage.Content.Headers);
             var response = new Result
             {
+                Success = responseMessage.IsSuccessStatusCode,
                 Body = rbody,
                 Headers = rheaders,
                 StatusCode = rstatusCode,
-                Success = responseMessage.IsSuccessStatusCode,
             };
 
-            if (!responseMessage.IsSuccessStatusCode && options.ThrowExceptionOnErrorResponse)
-            {
-                throw new WebException(
-                    $"Request to '{input.Url}' failed with status code {(int)responseMessage.StatusCode}. Response body: {response.Body}");
-            }
+            if (response.Success) return response;
+
+            var exception = new WebException(
+                $"ServiceNow request failed with status code {(int)responseMessage.StatusCode}.");
+            if (options.ThrowExceptionOnErrorResponse) throw exception;
+
+            // Returned failure: build Error without throwing, regardless of ThrowErrorOnFailure.
+            response.Error = exception.Handle(
+                new Options
+                {
+                    ThrowErrorOnFailure = false,
+                    ErrorMessageOnFailure = options.ErrorMessageOnFailure,
+                }).Error;
 
             return response;
         }
@@ -95,12 +112,12 @@ public static class ServiceNow
     }
 
     internal static async Task<HttpResponseMessage> GetHttpRequestResponseAsync(
-            HttpClient httpClient,
-            string url,
-            HttpContent content,
-            IDictionary<string, string> headers,
-            CancellationToken cancellationToken,
-            string method = "POST")
+        HttpClient httpClient,
+        string url,
+        HttpContent content,
+        IDictionary<string, string> headers,
+        CancellationToken cancellationToken,
+        string method = "POST")
     {
         cancellationToken.ThrowIfCancellationRequested();
 
@@ -153,27 +170,31 @@ public static class ServiceNow
         }
     }
 
-    private static Dictionary<string, string> GetResponseHeaderDictionary(HttpResponseHeaders responseMessageHeaders, HttpContentHeaders contentHeaders)
+    private static Dictionary<string, string> GetResponseHeaderDictionary(
+        HttpResponseHeaders responseMessageHeaders,
+        HttpContentHeaders contentHeaders)
     {
         var responseHeaders = responseMessageHeaders.ToDictionary(h => h.Key, h => string.Join(";", h.Value));
-        var allHeaders = contentHeaders?.ToDictionary(h => h.Key, h => string.Join(";", h.Value)) ?? new Dictionary<string, string>();
+        var allHeaders = contentHeaders?.ToDictionary(h => h.Key, h => string.Join(";", h.Value)) ??
+                         new Dictionary<string, string>();
         responseHeaders.ToList().ForEach(x => allHeaders[x.Key] = x.Value);
         return allHeaders;
     }
 
-    private static IDictionary<string, string> GetHeaderDictionary(Header[] headers, Options options)
+    private static IDictionary<string, string> GetHeaderDictionary(Header[] headers, Connection connection)
     {
         if (!headers.Any(header => header.Name.ToLower().Equals("authorization")))
         {
             var authHeader = new Header { Name = "Authorization" };
-            switch (options.Authentication)
+            switch (connection.Authentication)
             {
                 case Authentication.Basic:
-                    authHeader.Value = $"Basic {Convert.ToBase64String(Encoding.ASCII.GetBytes($"{options.Username}:{options.Password}"))}";
+                    authHeader.Value =
+                        $"Basic {Convert.ToBase64String(Encoding.ASCII.GetBytes($"{connection.Username}:{connection.Password}"))}";
                     headers = headers.Concat(new[] { authHeader }).ToArray();
                     break;
                 case Authentication.OAuth:
-                    authHeader.Value = $"Bearer {options.Token}";
+                    authHeader.Value = $"Bearer {connection.Token}";
                     headers = headers.Concat(new[] { authHeader }).ToArray();
                     break;
             }
@@ -199,10 +220,9 @@ public static class ServiceNow
 
     private static string GetHttpClientCacheKey(Options options)
     {
-        // Includes everything except for options.Token, which is used on request level, not http client level
-        return $"{options.Authentication}:{options.Username}:{options.Password}:{options.ConnectionTimeoutSeconds}"
+        return $"{options.ConnectionTimeoutSeconds}"
                + $":{options.FollowRedirects}:{options.AllowInvalidCertificate}:{options.AllowInvalidResponseContentTypeCharSet}"
-               + $":{options.ThrowExceptionOnErrorResponse}:{options.AutomaticCookieHandling}";
+               + $":{options.AutomaticCookieHandling}";
     }
 
     private static HttpContent GetContent(string message, IDictionary<string, string> headers)
@@ -214,7 +234,9 @@ public static class ServiceNow
             contentTypeIsSetAndValid = MediaTypeWithQualityHeaderValue.TryParse(contentTypeValue, out validContentType);
 
         return contentTypeIsSetAndValid
-            ? new StringContent(message ?? string.Empty, Encoding.GetEncoding(validContentType.CharSet ?? Encoding.UTF8.WebName))
+            ? new StringContent(
+                message ?? string.Empty,
+                Encoding.GetEncoding(validContentType.CharSet ?? Encoding.UTF8.WebName))
             : new StringContent(message ?? string.Empty);
     }
 }
