@@ -27,16 +27,17 @@ public static class ServiceNow
     /// [Documentation](https://tasks.frends.com/tasks/frends-tasks/Frends.ServiceNow.FetchAccessToken).
     /// </summary>
     /// <param name="input">Input parameters.</param>
+    /// <param name="connection">Connection parameters.</param>
     /// <param name="options">Options parameters.</param>
     /// <param name="cancellationToken">Cancellation token given by Frends.</param>
     /// <returns>object { bool Success, dynamic Body, int StatusCode, object Error { string Message, Exception AdditionalInfo } }</returns>
-    public static async Task<Result> FetchAccessToken([PropertyTab] Input input, [PropertyTab] Options options, CancellationToken cancellationToken)
+    public static async Task<Result> FetchAccessToken([PropertyTab] Input input, [PropertyTab] Connection connection, [PropertyTab] Options options, CancellationToken cancellationToken)
     {
         try
         {
             var httpClient = GetHttpClientForOptions(options);
 
-            FormUrlEncodedContent content = GetHttpContent(input);
+            FormUrlEncodedContent content = GetHttpContent(connection);
 
             using var responseMessage = await GetHttpRequestResponseAsync(
                     httpClient,
@@ -81,34 +82,34 @@ public static class ServiceNow
         }
     }
 
-    private static FormUrlEncodedContent GetHttpContent(Input input)
+    private static FormUrlEncodedContent GetHttpContent(Connection connection)
     {
         FormUrlEncodedContent content;
 
-        switch (input.GrantType)
+        switch (connection.GrantType)
         {
             case GrantType.Password:
                 content = new FormUrlEncodedContent(new[]
                 {
-                    new KeyValuePair<string, string>("grant_type", input.GrantType.ToString().ToLower()),
-                    new KeyValuePair<string, string>("client_id", input.ClientId),
-                    new KeyValuePair<string, string>("client_secret", input.ClientSecret),
-                    new KeyValuePair<string, string>("username", input.Username),
-                    new KeyValuePair<string, string>("password", input.Password),
+                    new KeyValuePair<string, string>("grant_type", connection.GrantType.ToString().ToLower()),
+                    new KeyValuePair<string, string>("client_id", connection.ClientId),
+                    new KeyValuePair<string, string>("client_secret", connection.ClientSecret),
+                    new KeyValuePair<string, string>("username", connection.Username),
+                    new KeyValuePair<string, string>("password", connection.Password),
                 });
                 break;
             case GrantType.Refresh_token:
                 content = new FormUrlEncodedContent(new[]
                 {
-                    new KeyValuePair<string, string>("grant_type", input.GrantType.ToString().ToLower()),
-                    new KeyValuePair<string, string>("client_id", input.ClientId),
-                    new KeyValuePair<string, string>("refresh_token", input.RefreshToken),
-                    new KeyValuePair<string, string>("client_secret", input.ClientSecret),
+                    new KeyValuePair<string, string>("grant_type", connection.GrantType.ToString().ToLower()),
+                    new KeyValuePair<string, string>("client_id", connection.ClientId),
+                    new KeyValuePair<string, string>("refresh_token", connection.RefreshToken),
+                    new KeyValuePair<string, string>("client_secret", connection.ClientSecret),
                 });
                 break;
             default:
                 var properties = new List<KeyValuePair<string, string>>();
-                foreach (var property in input.Properties)
+                foreach (var property in connection.Properties)
                     properties.Add(new KeyValuePair<string, string>(property.Name, property.Value));
                 content = new FormUrlEncodedContent(properties);
                 break;
