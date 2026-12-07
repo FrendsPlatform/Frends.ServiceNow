@@ -12,16 +12,16 @@ internal class ErrorHandlingTests
     [Test]
     public async Task ReturnsFailureWhenConfiguredNotToThrow()
     {
-        var input = new Input { Url = "not a URL", Headers = Array.Empty<Header>() };
+        var input = new Input { Headers = Array.Empty<Header>() };
+        var connection = new Connection { Url = "not a URL", Authentication = Authentication.None };
         var options = new Options
         {
-            Authentication = Authentication.None,
             ConnectionTimeoutSeconds = 30,
             ThrowErrorOnFailure = false,
             ErrorMessageOnFailure = "Unable to delete the ServiceNow record",
         };
 
-        var result = await ServiceNow.DeleteRecord(input, options, CancellationToken.None);
+        var result = await ServiceNow.DeleteRecord(input, connection, options, CancellationToken.None);
 
         Assert.That(result.Success, Is.False);
         Assert.That(result.Error.Message, Does.StartWith("Unable to delete the ServiceNow record: "));
@@ -31,16 +31,16 @@ internal class ErrorHandlingTests
     [Test]
     public void ThrowsCustomMessageWhenConfiguredToThrow()
     {
-        var input = new Input { Url = "not a URL", Headers = Array.Empty<Header>() };
+        var input = new Input { Headers = Array.Empty<Header>() };
+        var connection = new Connection { Url = "not a URL", Authentication = Authentication.None };
         var options = new Options
         {
-            Authentication = Authentication.None,
             ConnectionTimeoutSeconds = 30,
             ErrorMessageOnFailure = "Unable to delete the ServiceNow record",
         };
 
         var exception = Assert.ThrowsAsync<Exception>(async () =>
-            await ServiceNow.DeleteRecord(input, options, CancellationToken.None));
+            await ServiceNow.DeleteRecord(input, connection, options, CancellationToken.None));
 
         Assert.That(exception.Message, Is.EqualTo("Unable to delete the ServiceNow record"));
         Assert.That(exception.InnerException, Is.TypeOf<UriFormatException>());
@@ -49,12 +49,13 @@ internal class ErrorHandlingTests
     [Test]
     public void CancellationIsAlwaysPropagated()
     {
-        var input = new Input { Url = "https://example.com/record", Headers = Array.Empty<Header>() };
+        var input = new Input { Headers = Array.Empty<Header>() };
+        var connection = new Connection { Url = "https://example.com/record" };
         var options = new Options { ConnectionTimeoutSeconds = 30, ThrowErrorOnFailure = false };
         using var cancellation = new CancellationTokenSource();
         cancellation.Cancel();
 
         Assert.ThrowsAsync<OperationCanceledException>(async () =>
-            await ServiceNow.DeleteRecord(input, options, cancellation.Token));
+            await ServiceNow.DeleteRecord(input, connection, options, cancellation.Token));
     }
 }

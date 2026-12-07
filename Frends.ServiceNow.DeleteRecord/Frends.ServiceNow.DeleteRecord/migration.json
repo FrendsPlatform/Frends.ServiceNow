@@ -1,0 +1,18 @@
+[
+  {
+    "Task": "Frends.ServiceNow.DeleteRecord.ServiceNow.DeleteRecord",
+    "Migrations": [
+      {
+        "Version": "2.0.0",
+        "Description": "Breaking changes from 1.x to 2.x: Url, Authentication, Username, Password and Token moved from Input/Options to the new Connection class.",
+        "Migration": [
+          { "Type": "Copy", "Source": "Input.Url", "Target": "Connection.Url" },
+          { "Type": "Copy", "Source": "Options.Authentication", "Target": "Connection.Authentication" },
+          { "Type": "Copy", "Source": "Options.Username", "Target": "Connection.Username" },
+          { "Type": "Copy", "Source": "Options.Password", "Target": "Connection.Password" },
+          { "Type": "Copy", "Source": "Options.Token", "Target": "Connection.Token" }
+        ]
+      }
+    ]
+  }
+]
