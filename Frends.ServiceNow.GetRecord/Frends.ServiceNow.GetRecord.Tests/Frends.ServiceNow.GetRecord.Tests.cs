@@ -17,6 +17,7 @@ internal class TestClass : TestBase
 
     private string _accessToken;
     private Input _input;
+    private Connection _connection;
     private Options _options;
 
     [OneTimeSetUp]
@@ -30,30 +31,34 @@ internal class TestClass : TestBase
     {
         _input = new Input
         {
-            Url = BaseUrl + "/api/now/table/incident",
             Headers = new Header[]
             {
                 new Header { Name = "Content-Type", Value = "application/json" },
             },
         };
 
+        _connection = new Connection
+        {
+            Url = BaseUrl + "/api/now/table/incident",
+            Authentication = Authentication.OAuth,
+            Token = _accessToken,
+        };
+
         _options = new Options
         {
-            Authentication = Authentication.OAuth,
             AllowInvalidCertificate = true,
             AllowInvalidResponseContentTypeCharSet = true,
             AutomaticCookieHandling = true,
             ConnectionTimeoutSeconds = 30,
             FollowRedirects = true,
             ThrowExceptionOnErrorResponse = true,
-            Token = _accessToken,
         };
     }
 
     [Test]
     public async Task ServiceNow_TestOauth()
     {
-        var result = await ServiceNow.GetRecord(_input, _options, default);
+        var result = await ServiceNow.GetRecord(_input, _connection, _options, default);
         ClassicAssert.AreEqual(200, result.StatusCode);
         ClassicAssert.IsNotNull(result.Body);
     }
@@ -61,11 +66,11 @@ internal class TestClass : TestBase
     [Test]
     public async Task ServiceNow_TestBasic()
     {
-        _options.Authentication = Authentication.Basic;
-        _options.Token = null;
-        _options.Username = BasicUser;
-        _options.Password = BasicPass;
-        var result = await ServiceNow.GetRecord(_input, _options, default);
+        _connection.Authentication = Authentication.Basic;
+        _connection.Token = null;
+        _connection.Username = BasicUser;
+        _connection.Password = BasicPass;
+        var result = await ServiceNow.GetRecord(_input, _connection, _options, default);
         ClassicAssert.AreEqual(200, result.StatusCode);
         ClassicAssert.IsNotNull(result.Body);
     }

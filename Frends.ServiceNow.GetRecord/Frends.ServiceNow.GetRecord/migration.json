@@ -1,0 +1,18 @@
+[
+  {
+    "Task": "Frends.ServiceNow.GetRecord",
+    "Migrations": [
+      {
+        "Version": "2.0.0",
+        "Description": "Moved Url, Authentication, Username, Password and Token to the new Connection tab.",
+        "Migration": [
+          { "Type": "Copy", "Source": "Input.Url", "Target": "Connection.Url" },
+          { "Type": "Copy", "Source": "Options.Authentication", "Target": "Connection.Authentication" },
+          { "Type": "Copy", "Source": "Options.Username", "Target": "Connection.Username" },
+          { "Type": "Copy", "Source": "Options.Password", "Target": "Connection.Password" },
+          { "Type": "Copy", "Source": "Options.Token", "Target": "Connection.Token" }
+        ]
+      }
+    ]
+  }
+]

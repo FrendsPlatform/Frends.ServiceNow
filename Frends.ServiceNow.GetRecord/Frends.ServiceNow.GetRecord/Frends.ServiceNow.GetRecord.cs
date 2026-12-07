@@ -1,4 +1,4 @@
-namespace Frends.ServiceNow.GetRecord;
+﻿namespace Frends.ServiceNow.GetRecord;
 
 using System;
 using System.Collections.Generic;
@@ -30,21 +30,22 @@ public static class ServiceNow
     /// [Documentation](https://tasks.frends.com/tasks/frends-tasks/Frends.ServiceNow.GetRecord).
     /// </summary>
     /// <param name="input">ServiceNow record request details.</param>
+    /// <param name="connection">ServiceNow connection and authentication details.</param>
     /// <param name="options">Request and failure-handling options.</param>
     /// <param name="cancellationToken">Cancellation token given by Frends.</param>
     /// <returns>object { bool Success, dynamic Body, Dictionary(string, string) Headers, int StatusCode, object Error { string Message, Exception AdditionalInfo } }</returns>
-    public static async Task<Result> GetRecord([PropertyTab] Input input, [PropertyTab] Options options, CancellationToken cancellationToken)
+    public static async Task<Result> GetRecord([PropertyTab] Input input, [PropertyTab] Connection connection, [PropertyTab] Options options, CancellationToken cancellationToken)
     {
         try
         {
-            if (string.IsNullOrEmpty(input.Url)) throw new ArgumentNullException("Url can not be empty.");
+            if (string.IsNullOrEmpty(connection.Url)) throw new ArgumentNullException("Url can not be empty.");
 
-            var httpClient = GetHttpClientForOptions(options);
-            var headers = GetHeaderDictionary(input.Headers, options);
+            var httpClient = GetHttpClientForOptions(connection, options);
+            var headers = GetHeaderDictionary(input.Headers, connection);
 
             using var responseMessage = await GetHttpRequestResponseAsync(
                     httpClient,
-                    input.Url,
+                    connection.Url,
                     headers,
                     cancellationToken)
                 .ConfigureAwait(false);
@@ -59,7 +60,7 @@ public static class ServiceNow
             if (!responseMessage.IsSuccessStatusCode && options.ThrowExceptionOnErrorResponse)
             {
                 throw new WebException(
-                    $"Request to '{input.Url}' failed with status code {(int)responseMessage.StatusCode}. Response body: {response.Body}");
+                    $"Request to '{connection.Url}' failed with status code {(int)responseMessage.StatusCode}. Response body: {response.Body}");
             }
 
             return response;
@@ -90,19 +91,19 @@ public static class ServiceNow
         return allHeaders;
     }
 
-    private static IDictionary<string, string> GetHeaderDictionary(Header[] headers, Options options)
+    private static IDictionary<string, string> GetHeaderDictionary(Header[] headers, Connection connection)
     {
         if (!headers.Any(header => header.Name.ToLower().Equals("authorization")))
         {
             var authHeader = new Header { Name = "Authorization" };
-            switch (options.Authentication)
+            switch (connection.Authentication)
             {
                 case Authentication.Basic:
-                    authHeader.Value = $"Basic {Convert.ToBase64String(Encoding.ASCII.GetBytes($"{options.Username}:{options.Password}"))}";
+                    authHeader.Value = $"Basic {Convert.ToBase64String(Encoding.ASCII.GetBytes($"{connection.Username}:{connection.Password}"))}";
                     headers = headers.Concat(new[] { authHeader }).ToArray();
                     break;
                 case Authentication.OAuth:
-                    authHeader.Value = $"Bearer {options.Token}";
+                    authHeader.Value = $"Bearer {connection.Token}";
                     headers = headers.Concat(new[] { authHeader }).ToArray();
                     break;
             }
@@ -111,9 +112,9 @@ public static class ServiceNow
         return headers.ToDictionary(key => key.Name, value => value.Value, StringComparer.InvariantCultureIgnoreCase);
     }
 
-    private static HttpClient GetHttpClientForOptions(Options options)
+    private static HttpClient GetHttpClientForOptions(Connection connection, Options options)
     {
-        var cacheKey = GetHttpClientCacheKey(options);
+        var cacheKey = GetHttpClientCacheKey(connection, options);
 
         if (ClientCache.Get(cacheKey) is HttpClient httpClient)
             return httpClient;
@@ -126,10 +127,10 @@ public static class ServiceNow
         return httpClient;
     }
 
-    private static string GetHttpClientCacheKey(Options options)
+    private static string GetHttpClientCacheKey(Connection connection, Options options)
     {
-        // Includes everything except for options.Token, which is used on request level, not http client level
-        return $"{options.Authentication}:{options.Username}:{options.Password}:{options.ConnectionTimeoutSeconds}"
+        // Includes everything except for connection.Token, which is used on request level, not http client level
+        return $"{connection.Authentication}:{connection.Username}:{connection.Password}:{options.ConnectionTimeoutSeconds}"
                + $":{options.FollowRedirects}:{options.AllowInvalidCertificate}:{options.AllowInvalidResponseContentTypeCharSet}"
                + $":{options.ThrowExceptionOnErrorResponse}:{options.AutomaticCookieHandling}";
     }

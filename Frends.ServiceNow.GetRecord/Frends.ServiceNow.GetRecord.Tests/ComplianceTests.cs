@@ -27,7 +27,8 @@ public class ComplianceTests
     public async Task FailureCanBeReturnedWithCustomMessage()
     {
         var result = await ServiceNow.GetRecord(
-            new Input { Url = string.Empty, Headers = Array.Empty<Header>() },
+            new Input { Headers = Array.Empty<Header>() },
+            new Connection { Url = string.Empty },
             new Options { ThrowErrorOnFailure = false, ErrorMessageOnFailure = "Failed to retrieve ServiceNow record" },
             CancellationToken.None);
 
@@ -40,7 +41,8 @@ public class ComplianceTests
     public void FailureThrowsByDefault()
     {
         Assert.ThrowsAsync<ArgumentNullException>(async () => await ServiceNow.GetRecord(
-            new Input { Url = string.Empty, Headers = Array.Empty<Header>() },
+            new Input { Headers = Array.Empty<Header>() },
+            new Connection { Url = string.Empty },
             new Options(),
             CancellationToken.None));
     }
@@ -52,7 +54,8 @@ public class ComplianceTests
         cancellation.Cancel();
 
         Assert.ThrowsAsync<OperationCanceledException>(async () => await ServiceNow.GetRecord(
-            new Input { Url = "https://example.com", Headers = Array.Empty<Header>() },
+            new Input { Headers = Array.Empty<Header>() },
+            new Connection { Url = "https://example.com" },
             new Options { ThrowErrorOnFailure = false, ConnectionTimeoutSeconds = 30 },
             cancellation.Token));
     }
