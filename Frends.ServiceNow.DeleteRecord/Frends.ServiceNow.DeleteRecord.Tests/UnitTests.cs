@@ -36,12 +36,12 @@ internal class UnitTests
     {
         input = new Input
         {
+            Url = BaseUrl + "/api/now/table/incident",
             Headers = Array.Empty<Header>(),
         };
 
         connection = new Connection
         {
-            Url = BaseUrl + "/api/now/table/incident",
             Authentication = Authentication.OAuth,
             Token = accessToken,
         };
@@ -60,8 +60,8 @@ internal class UnitTests
     [Test]
     public async Task ServiceNow_DeleteRecord()
     {
-        var sys_id = await Helpers.CreateRecord(connection.Url, accessToken);
-        connection.Url = connection.Url + $"/{sys_id}";
+        var sys_id = await Helpers.CreateRecord(input.Url, accessToken);
+        input.Url = input.Url + $"/{sys_id}";
 
         var result = await ServiceNow.DeleteRecord(input, connection, options, default);
         ClassicAssert.AreEqual(204, result.StatusCode);
@@ -71,8 +71,8 @@ internal class UnitTests
     [Test]
     public async Task ServiceNow_DeleteRecordWithBasicAuth()
     {
-        var sys_id = await Helpers.CreateRecord(connection.Url, accessToken);
-        connection.Url = connection.Url + $"/{sys_id}";
+        var sys_id = await Helpers.CreateRecord(input.Url, accessToken);
+        input.Url = input.Url + $"/{sys_id}";
         connection.Authentication = Authentication.Basic;
         connection.Token = null;
         connection.Username = BasicUser;

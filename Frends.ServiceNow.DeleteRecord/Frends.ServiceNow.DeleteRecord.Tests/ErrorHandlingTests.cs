@@ -12,8 +12,8 @@ internal class ErrorHandlingTests
     [Test]
     public async Task ReturnsFailureWhenConfiguredNotToThrow()
     {
-        var input = new Input { Headers = Array.Empty<Header>() };
-        var connection = new Connection { Url = "not a URL", Authentication = Authentication.None };
+        var input = new Input { Url = "not a URL", Headers = Array.Empty<Header>() };
+        var connection = new Connection { Authentication = Authentication.None };
         var options = new Options
         {
             ConnectionTimeoutSeconds = 30,
@@ -31,8 +31,8 @@ internal class ErrorHandlingTests
     [Test]
     public void ThrowsCustomMessageWhenConfiguredToThrow()
     {
-        var input = new Input { Headers = Array.Empty<Header>() };
-        var connection = new Connection { Url = "not a URL", Authentication = Authentication.None };
+        var input = new Input { Url = "not a URL", Headers = Array.Empty<Header>() };
+        var connection = new Connection { Authentication = Authentication.None };
         var options = new Options
         {
             ConnectionTimeoutSeconds = 30,
@@ -49,8 +49,8 @@ internal class ErrorHandlingTests
     [Test]
     public void CancellationIsAlwaysPropagated()
     {
-        var input = new Input { Headers = Array.Empty<Header>() };
-        var connection = new Connection { Url = "https://example.com/record" };
+        var input = new Input { Url = "https://example.com/record", Headers = Array.Empty<Header>() };
+        var connection = new Connection();
         var options = new Options { ConnectionTimeoutSeconds = 30, ThrowErrorOnFailure = false };
         using var cancellation = new CancellationTokenSource();
         cancellation.Cancel();

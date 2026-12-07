@@ -9,14 +9,6 @@ using System.ComponentModel.DataAnnotations;
 public class Connection
 {
     /// <summary>
-    /// The URL with protocol and path to the ServiceNow instance. You can include query parameters directly in the url.
-    /// </summary>
-    /// <example>https://dev123456.service-now.com/api/now/table/{tableName}/{sys_id}</example>
-    [DefaultValue("https://dev123456.service-now.com/api/now/table/{tableName}/{sys_id}")]
-    [DisplayFormat(DataFormatString = "Text")]
-    public string Url { get; set; }
-
-    /// <summary>
     /// Method of authenticating request. By default, ServiceNow REST APIs use basic authentication or OAuth.
     /// </summary>
     /// <example>OAuth</example>
