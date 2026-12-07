@@ -5,7 +5,33 @@
       {
         "Version": "2.0.0",
         "Description": "Move Input.Url and Options.Authentication, Options.Username, Options.Password, and Options.Token to the Connection tab. Select the same URL and authentication values on Connection.",
-        "Migration": []
+        "Migration": [
+          {
+            "Type": "Copy",
+            "Source": "Input.Url",
+            "Target": "Connection.Url"
+          },
+          {
+            "Type": "Copy",
+            "Source": "Options.Authentication",
+            "Target": "Connection.Authentication"
+          },
+          {
+            "Type": "Copy",
+            "Source": "Options.Username",
+            "Target": "Connection.Username"
+          },
+          {
+            "Type": "Copy",
+            "Source": "Options.Password",
+            "Target": "Connection.Password"
+          },
+          {
+            "Type": "Copy",
+            "Source": "Options.Token",
+            "Target": "Connection.Token"
+          }
+        ]
       }
     ]
   }
