@@ -2,7 +2,7 @@
 
 ## [2.0.0] - 2026-12-07
 ### Changed
-- **[Breaking Change]** Moved `Input.Url`, `Options.Authentication`, `Options.Username`, `Options.Password` and `Options.Token` to the new `Connection` tab.
+- **[Breaking Change]** Moved `Options.Authentication`, `Options.Username`, `Options.Password` and `Options.Token` to the new `Connection` tab.
 - Added an Error object to returned unsuccessful HTTP responses when `ThrowExceptionOnErrorResponse` is false.
 - **[Breaking Change]** When `ThrowExceptionOnErrorResponse` is true, unsuccessful HTTP responses are handled according to `ThrowErrorOnFailure`: thrown when true, returned as a failed Result when false.
 - Added support for .NET 8 and .NET 10 and dropped support for all other target frameworks (including .NET 6).

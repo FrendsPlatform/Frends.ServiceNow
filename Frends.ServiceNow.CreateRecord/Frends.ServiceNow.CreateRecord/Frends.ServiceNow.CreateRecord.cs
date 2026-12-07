@@ -45,7 +45,7 @@ public static class ServiceNow
     {
         try
         {
-            if (string.IsNullOrEmpty(connection.Url))
+            if (string.IsNullOrEmpty(input.Url))
                 throw new ArgumentNullException("Parameter Url can not be empty.");
 
             var httpClient = GetHttpClientForOptions(options);
@@ -69,7 +69,7 @@ public static class ServiceNow
 
             using var responseMessage = await GetHttpRequestResponseAsync(
                     httpClient,
-                    connection.Url,
+                    input.Url,
                     content,
                     headers,
                     cancellationToken)

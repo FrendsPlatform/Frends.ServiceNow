@@ -33,6 +33,7 @@ internal class UnitTests
     {
         input = new Input
         {
+            Url = BaseUrl + "/api/now/table/incident",
             Format = MessageFormat.JSON,
             Json = @"{""short_description"":""Hello World"",""caller_id"":""oauth.user""}",
             Headers = Array.Empty<Header>(),
@@ -41,7 +42,6 @@ internal class UnitTests
         connection = new Connection
         {
             Authentication = Authentication.OAuth,
-            Url = BaseUrl + "/api/now/table/incident",
             Token = accessToken,
         };
 
@@ -64,7 +64,7 @@ internal class UnitTests
         ClassicAssert.IsTrue(result.Success);
         ClassicAssert.IsNull(result.Error);
 
-        await Helpers.DeleteCreatedRecord($"{connection.Url}/{result.Body.result.sys_id}", accessToken);
+        await Helpers.DeleteCreatedRecord($"{input.Url}/{result.Body.result.sys_id}", accessToken);
     }
 
     [Test]
@@ -78,7 +78,7 @@ internal class UnitTests
         ClassicAssert.AreEqual(201, result.StatusCode);
         ClassicAssert.IsNotNull(result.Body);
 
-        await Helpers.DeleteCreatedRecord($"{connection.Url}/{result.Body.result.sys_id}", accessToken);
+        await Helpers.DeleteCreatedRecord($"{input.Url}/{result.Body.result.sys_id}", accessToken);
     }
 
     [Test]
@@ -88,7 +88,7 @@ internal class UnitTests
         ClassicAssert.AreEqual(201, result.StatusCode);
         ClassicAssert.IsNotNull(result.Body);
 
-        await Helpers.DeleteCreatedRecord($"{connection.Url}/{result.Body.result.sys_id}", accessToken);
+        await Helpers.DeleteCreatedRecord($"{input.Url}/{result.Body.result.sys_id}", accessToken);
     }
 
     [Test]
@@ -110,6 +110,6 @@ internal class UnitTests
         ClassicAssert.AreEqual(201, result.StatusCode);
         ClassicAssert.IsNotNull(result.Body);
 
-        await Helpers.DeleteCreatedRecord($"{connection.Url}/{result.Body.result.sys_id}", accessToken);
+        await Helpers.DeleteCreatedRecord($"{input.Url}/{result.Body.result.sys_id}", accessToken);
     }
 }
