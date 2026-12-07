@@ -9,35 +9,6 @@ using System.ComponentModel.DataAnnotations;
 public class Options
 {
     /// <summary>
-    /// Method of authenticating request. By default, ServiceNow REST APIs use basic authentication or OAuth.
-    /// </summary>
-    /// <example>OAuth</example>
-    public Authentication Authentication { get; set; }
-
-    /// <summary>
-    /// Username for basic authentication.
-    /// </summary>
-    /// <example>Username</example>
-    [UIHint(nameof(Authentication), "", Authentication.Basic)]
-    public string Username { get; set; }
-
-    /// <summary>
-    /// Password for the user.
-    /// </summary>
-    /// <example>Password123</example>
-    [PasswordPropertyText]
-    [UIHint(nameof(Authentication), "", Authentication.Basic)]
-    public string Password { get; set; }
-
-    /// <summary>
-    /// Bearer token to be used for request. Token will be added as Authorization header.
-    /// </summary>
-    /// <example>Token123</example>
-    [PasswordPropertyText]
-    [UIHint(nameof(Authentication), "", Authentication.OAuth)]
-    public string Token { get; set; }
-
-    /// <summary>
     /// Timeout in seconds to be used for the connection and operation.
     /// </summary>
     /// <example>30</example>

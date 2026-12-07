@@ -19,7 +19,7 @@ internal class ComplianceTests
             ErrorMessageOnFailure = "Unable to update the ServiceNow record",
         };
 
-        var result = await ServiceNow.UpdateRecord(new Input { Url = string.Empty }, options, CancellationToken.None);
+        var result = await ServiceNow.UpdateRecord(new Input { Url = string.Empty }, new Connection(), options, CancellationToken.None);
 
         Assert.That(result.Success, Is.False);
         Assert.That(result.Error.Message, Does.StartWith("Unable to update the ServiceNow record:"));
@@ -30,7 +30,7 @@ internal class ComplianceTests
     public void UpdateRecord_StillThrowsByDefault()
     {
         Assert.ThrowsAsync<ArgumentNullException>(async () =>
-            await ServiceNow.UpdateRecord(new Input { Url = string.Empty }, new Options(), CancellationToken.None));
+            await ServiceNow.UpdateRecord(new Input { Url = string.Empty }, new Connection(), new Options(), CancellationToken.None));
     }
 
     [Test]

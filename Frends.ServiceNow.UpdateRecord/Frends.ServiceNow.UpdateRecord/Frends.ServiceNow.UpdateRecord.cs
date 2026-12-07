@@ -31,17 +31,18 @@ public static class ServiceNow
     /// [Documentation](https://tasks.frends.com/tasks/frends-tasks/Frends.ServiceNow.UpdateRecord).
     /// </summary>
     /// <param name="input">Input parameters.</param>
+    /// <param name="connection">Connection parameters.</param>
     /// <param name="options">Options parameters.</param>
     /// <param name="cancellationToken">Cancellation token given by Frends.</param>
     /// <returns>object { bool Success, dynamic Body, Dictionary&lt;string, string&gt; Headers, int StatusCode, object Error { string Message, Exception AdditionalInfo } }</returns>
-    public static async Task<Result> UpdateRecord([PropertyTab] Input input, [PropertyTab] Options options, CancellationToken cancellationToken)
+    public static async Task<Result> UpdateRecord([PropertyTab] Input input, [PropertyTab] Connection connection, [PropertyTab] Options options, CancellationToken cancellationToken)
     {
         try
         {
             if (string.IsNullOrEmpty(input.Url)) throw new ArgumentNullException("Parameter Url can not be empty.");
 
             var httpClient = GetHttpClientForOptions(options);
-            var headers = GetHeaderDictionary(input.Headers, options);
+            var headers = GetHeaderDictionary(input.Headers, connection);
 
             string messageString = string.Empty;
 
@@ -161,19 +162,19 @@ public static class ServiceNow
         return allHeaders;
     }
 
-    private static IDictionary<string, string> GetHeaderDictionary(Header[] headers, Options options)
+    private static IDictionary<string, string> GetHeaderDictionary(Header[] headers, Connection connection)
     {
         if (!headers.Any(header => header.Name.ToLower().Equals("authorization")))
         {
             var authHeader = new Header { Name = "Authorization" };
-            switch (options.Authentication)
+            switch (connection.Authentication)
             {
                 case Authentication.Basic:
-                    authHeader.Value = $"Basic {Convert.ToBase64String(Encoding.ASCII.GetBytes($"{options.Username}:{options.Password}"))}";
+                    authHeader.Value = $"Basic {Convert.ToBase64String(Encoding.ASCII.GetBytes($"{connection.Username}:{connection.Password}"))}";
                     headers = headers.Concat(new[] { authHeader }).ToArray();
                     break;
                 case Authentication.OAuth:
-                    authHeader.Value = $"Bearer {options.Token}";
+                    authHeader.Value = $"Bearer {connection.Token}";
                     headers = headers.Concat(new[] { authHeader }).ToArray();
                     break;
             }
@@ -199,8 +200,8 @@ public static class ServiceNow
 
     private static string GetHttpClientCacheKey(Options options)
     {
-        // Includes everything except for options.Token, which is used on request level, not http client level
-        return $"{options.Authentication}:{options.Username}:{options.Password}:{options.ConnectionTimeoutSeconds}"
+        // Credentials are applied on request level, so they are not part of the client key
+        return $"{options.ConnectionTimeoutSeconds}"
                + $":{options.FollowRedirects}:{options.AllowInvalidCertificate}:{options.AllowInvalidResponseContentTypeCharSet}"
                + $":{options.ThrowExceptionOnErrorResponse}:{options.AutomaticCookieHandling}";
     }
