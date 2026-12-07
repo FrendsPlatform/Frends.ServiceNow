@@ -1,4 +1,4 @@
-﻿namespace Frends.ServiceNow.GetRecord;
+namespace Frends.ServiceNow.GetRecord;
 
 using System;
 using System.Collections.Generic;
