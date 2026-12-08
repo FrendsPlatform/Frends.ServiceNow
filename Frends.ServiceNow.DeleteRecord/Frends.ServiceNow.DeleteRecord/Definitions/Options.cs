@@ -1,4 +1,4 @@
-namespace Frends.ServiceNow.DeleteRecord.Definitions;
+﻿namespace Frends.ServiceNow.DeleteRecord.Definitions;
 
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
@@ -35,9 +35,11 @@ public class Options
     public bool AllowInvalidResponseContentTypeCharSet { get; set; }
 
     /// <summary>
-    /// Throw exception if return code of request is not successfull.
+    /// Treat an unsuccessful HTTP status code as a failure. The failure is then handled according to ThrowErrorOnFailure.
+    /// When false, the response is returned with Success set to false and Error populated.
     /// </summary>
-    /// <example>true</example>
+    /// <example>false</example>
+    [DefaultValue(false)]
     public bool ThrowExceptionOnErrorResponse { get; set; }
 
     /// <summary>
