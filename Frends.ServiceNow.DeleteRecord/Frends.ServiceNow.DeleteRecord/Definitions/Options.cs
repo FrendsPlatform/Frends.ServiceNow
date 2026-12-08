@@ -1,4 +1,4 @@
-﻿namespace Frends.ServiceNow.DeleteRecord.Definitions;
+namespace Frends.ServiceNow.DeleteRecord.Definitions;
 
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
