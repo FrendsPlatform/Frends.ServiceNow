@@ -23,12 +23,6 @@ public class Result
     public bool Success { get; private set; }
 
     /// <summary>
-    /// Gets the error that occurred during task execution, or null on success.
-    /// </summary>
-    /// <example>null</example>
-    public Error Error { get; private set; }
-
-    /// <summary>
     /// Gets the body of the response.
     /// </summary>
     /// <example>{"id": "abcdefghijkl123456789",  "success": true,  "errors": []}</example>
@@ -45,4 +39,10 @@ public class Result
     /// </summary>
     /// <example>200</example>
     public int StatusCode { get; private set; }
+
+    /// <summary>
+    /// Gets the error that occurred during task execution, or null on success.
+    /// </summary>
+    /// <example>null</example>
+    public Error Error { get; private set; }
 }
