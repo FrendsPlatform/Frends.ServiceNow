@@ -22,12 +22,6 @@ public class Result
     public bool Success { get; internal set; }
 
     /// <summary>
-    /// Details of a failed update, or null on success.
-    /// </summary>
-    /// <example>object { string Message, Exception AdditionalInfo }</example>
-    public Error Error { get; internal set; }
-
-    /// <summary>
     /// Body of response.
     /// </summary>
     /// <example>{"id": "abcdefghijkl123456789",  "success": true,  "errors": []}</example>
@@ -44,4 +38,10 @@ public class Result
     /// </summary>
     /// <example>200</example>
     public int StatusCode { get; private set; }
+
+    /// <summary>
+    /// Details of a failed update, or null on success.
+    /// </summary>
+    /// <example>object { string Message, Exception AdditionalInfo }</example>
+    public Error Error { get; internal set; }
 }

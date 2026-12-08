@@ -30,7 +30,7 @@ public class Connection
     public string Password { get; set; }
 
     /// <summary>
-    /// ****** to be used for request. Token will be added as Authorization header.
+    /// OAuth access token to be used for requests. The token will be added as the Authorization header.
     /// </summary>
     /// <example>Token123</example>
     [PasswordPropertyText]
