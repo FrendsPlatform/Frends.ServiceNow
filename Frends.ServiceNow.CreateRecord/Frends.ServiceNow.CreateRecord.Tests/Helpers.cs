@@ -1,9 +1,9 @@
-﻿namespace Frends.ServiceNow.CreateRecord.Tests;
+namespace Frends.ServiceNow.CreateRecord.Tests;
 
 using System.Collections.Generic;
+using System.Net.Http;
 using System.Threading.Tasks;
 using Newtonsoft.Json.Linq;
-using System.Net.Http;
 
 internal static class Helpers
 {

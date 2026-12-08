@@ -1,4 +1,4 @@
-﻿namespace Frends.ServiceNow.CreateRecord.Definitions;
+namespace Frends.ServiceNow.CreateRecord.Definitions;
 
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
@@ -9,9 +9,9 @@ using System.ComponentModel.DataAnnotations;
 public class Input
 {
     /// <summary>
-    /// The URL with protocol and path to the ServiceNow instance. You can include query parameters directly in the url.
+    /// The URL with protocol and path to the ServiceNow instance. You can include query parameters directly in the URL.
     /// </summary>
-    /// <example>https://dev123456.service-now.com/api/now/table/{tableName}</example>
+    /// <example>https://dev123456.service-now.com/api/now/table/incident</example>
     [DefaultValue("https://dev123456.service-now.com/api/now/table/{tableName}")]
     [DisplayFormat(DataFormatString = "Text")]
     public string Url { get; set; }
@@ -19,6 +19,7 @@ public class Input
     /// <summary>
     /// Format of the message. Possible values: JSON, XML
     /// </summary>
+    /// <example>JSON</example>
     public MessageFormat Format { get; set; }
 
     /// <summary>

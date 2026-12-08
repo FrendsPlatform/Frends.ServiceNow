@@ -1,12 +1,17 @@
-﻿namespace Frends.ServiceNow.CreateRecord.Definitions;
+namespace Frends.ServiceNow.CreateRecord.Definitions;
 
 /// <summary>
 /// Format of the message.
 /// </summary>
 public enum MessageFormat
 {
-#pragma warning disable CS1591 // Self-explanatory
+    /// <summary>
+    /// JSON message format.
+    /// </summary>
     JSON,
+
+    /// <summary>
+    /// XML message format.
+    /// </summary>
     XML,
-#pragma warning restore CS1591 // Self-explanatory
 }
