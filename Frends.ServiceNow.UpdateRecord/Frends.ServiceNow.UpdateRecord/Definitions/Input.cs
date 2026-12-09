@@ -1,4 +1,4 @@
-﻿namespace Frends.ServiceNow.UpdateRecord.Definitions;
+namespace Frends.ServiceNow.UpdateRecord.Definitions;
 
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
