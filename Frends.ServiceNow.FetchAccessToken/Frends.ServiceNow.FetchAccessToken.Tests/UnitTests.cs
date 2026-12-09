@@ -7,22 +7,22 @@ using NUnit.Framework;
 using NUnit.Framework.Legacy;
 
 [TestFixture]
-internal class UnitTests
+internal class UnitTests : TestBase
 {
-    private static readonly string Url = Environment.GetEnvironmentVariable("Frends_ServiceNow_Url");
-    private static readonly string ClientId = Environment.GetEnvironmentVariable("Frends_ServiceNow_ClientId");
-    private static readonly string ClientSecret = Environment.GetEnvironmentVariable("Frends_ServiceNow_ClientSecret");
-    private static readonly string Username = "oauth.user";
-    private static readonly string Password = Environment.GetEnvironmentVariable("Frends_ServiceNow_OAuthPass");
-    private static Input _input = new Input();
-    private static Options _options = new Options();
+    private static Input defaultInput = new Input();
+    private static Connection defaultConnection = new Connection();
+    private static Options defaultOptions = new Options();
 
     [SetUp]
     public void Setup()
     {
-        _input = new Input()
+        defaultInput = new Input()
         {
             Url = Url,
+        };
+
+        defaultConnection = new Connection()
+        {
             GrantType = GrantType.Password,
             ClientId = ClientId,
             ClientSecret = ClientSecret,
@@ -30,7 +30,7 @@ internal class UnitTests
             Password = Password,
         };
 
-        _options = new Options()
+        defaultOptions = new Options()
         {
             ConnectionTimeoutSeconds = 30,
             AllowInvalidCertificate = true,
@@ -44,7 +44,7 @@ internal class UnitTests
     [Test]
     public async Task ServiceNow_TestPasswordGrantType()
     {
-        var result = await ServiceNow.FetchAccessToken(_input, _options, default);
+        var result = await ServiceNow.FetchAccessToken(defaultInput, defaultConnection, defaultOptions, default);
         ClassicAssert.AreEqual(200, result.StatusCode);
         ClassicAssert.IsNotNull(result.Body.access_token);
     }
@@ -52,13 +52,13 @@ internal class UnitTests
     [Test]
     public async Task ServiceNow_TestRefreshTokenGrantType()
     {
-        var result = await ServiceNow.FetchAccessToken(_input, _options, default);
+        var result = await ServiceNow.FetchAccessToken(defaultInput, defaultConnection, defaultOptions, default);
         var refreshToken = result.Body.refresh_token;
-        _input.GrantType = GrantType.Refresh_token;
-        _input.Username = null;
-        _input.Password = null;
-        _input.RefreshToken = refreshToken;
-        result = await ServiceNow.FetchAccessToken(_input, _options, default);
+        defaultConnection.GrantType = GrantType.Refresh_token;
+        defaultConnection.Username = null;
+        defaultConnection.Password = null;
+        defaultConnection.RefreshToken = refreshToken;
+        result = await ServiceNow.FetchAccessToken(defaultInput, defaultConnection, defaultOptions, default);
         ClassicAssert.AreEqual(200, result.StatusCode);
         ClassicAssert.IsNotNull(result.Body.access_token);
     }
@@ -66,9 +66,9 @@ internal class UnitTests
     [Test]
     public async Task ServiceNow_TestCustomGrantType()
     {
-        var input = new Input()
+        var input = new Input() { Url = Url };
+        var connection = new Connection()
         {
-            Url = Url,
             GrantType = GrantType.Custom,
             Properties = new CustomProperty[]
             {
@@ -80,11 +80,11 @@ internal class UnitTests
             },
         };
 
-        var result = await ServiceNow.FetchAccessToken(input, _options, default);
+        var result = await ServiceNow.FetchAccessToken(input, connection, defaultOptions, default);
         ClassicAssert.AreEqual(200, result.StatusCode);
         ClassicAssert.IsNotNull(result.Body.access_token);
 
-        input.Properties = new CustomProperty[]
+        connection.Properties = new CustomProperty[]
         {
             new CustomProperty() { Name = "grant_type", Value = "refresh_token" },
             new CustomProperty() { Name = "client_id", Value = ClientId },
@@ -92,7 +92,7 @@ internal class UnitTests
             new CustomProperty() { Name = "refresh_token", Value = result.Body.refresh_token },
         };
 
-        result = await ServiceNow.FetchAccessToken(input, _options, default);
+        result = await ServiceNow.FetchAccessToken(input, connection, defaultOptions, default);
         ClassicAssert.AreEqual(200, result.StatusCode);
         ClassicAssert.IsNotNull(result.Body.access_token);
     }

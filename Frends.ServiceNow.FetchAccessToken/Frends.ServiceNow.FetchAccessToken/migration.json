@@ -1,0 +1,20 @@
+[
+  {
+    "Task": "Frends.ServiceNow.FetchAccessToken.ServiceNow.FetchAccessToken",
+    "Migrations": [
+      {
+        "Version": "2.0.0",
+        "Description": "Breaking changes from 1.x to 2.x: GrantType, ClientId, ClientSecret, Username, Password, RefreshToken and Properties moved from Input to the new Connection tab. Input.Url stays in Input.",
+        "Migration": [
+          { "Type": "Copy", "Source": "Input.GrantType", "Target": "Connection.GrantType" },
+          { "Type": "Copy", "Source": "Input.ClientId", "Target": "Connection.ClientId" },
+          { "Type": "Copy", "Source": "Input.ClientSecret", "Target": "Connection.ClientSecret" },
+          { "Type": "Copy", "Source": "Input.Username", "Target": "Connection.Username" },
+          { "Type": "Copy", "Source": "Input.Password", "Target": "Connection.Password" },
+          { "Type": "Copy", "Source": "Input.RefreshToken", "Target": "Connection.RefreshToken" },
+          { "Type": "Copy", "Source": "Input.Properties", "Target": "Connection.Properties" }
+        ]
+      }
+    ]
+  }
+]
