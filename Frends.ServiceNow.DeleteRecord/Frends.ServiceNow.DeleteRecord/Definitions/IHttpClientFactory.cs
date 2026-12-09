@@ -1,4 +1,4 @@
-﻿namespace Frends.ServiceNow.DeleteRecord.Definitions;
+namespace Frends.ServiceNow.DeleteRecord.Definitions;
 
 using System.Net.Http;
 
@@ -10,6 +10,7 @@ public interface IHttpClientFactory
     /// <summary>
     /// Create client.
     /// </summary>
+    /// <param name="options">HTTP client options.</param>
     /// <returns>HttpClient object</returns>
     HttpClient CreateClient(Options options);
 }

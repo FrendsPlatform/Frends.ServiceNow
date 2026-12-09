@@ -1,4 +1,4 @@
-﻿namespace Frends.ServiceNow.DeleteRecord.Definitions;
+namespace Frends.ServiceNow.DeleteRecord.Definitions;
 
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
@@ -8,35 +8,6 @@ using System.ComponentModel.DataAnnotations;
 /// </summary>
 public class Options
 {
-    /// <summary>
-    /// Method of authenticating request. By default, ServiceNow REST APIs use basic authentication or OAuth.
-    /// </summary>
-    /// <example>OAuth</example>
-    public Authentication Authentication { get; set; }
-
-    /// <summary>
-    /// Username for basic authentication.
-    /// </summary>
-    /// <example>Username</example>
-    [UIHint(nameof(Authentication), "", Authentication.Basic)]
-    public string Username { get; set; }
-
-    /// <summary>
-    /// Password for the user.
-    /// </summary>
-    /// <example>Password123</example>
-    [PasswordPropertyText]
-    [UIHint(nameof(Authentication), "", Authentication.Basic)]
-    public string Password { get; set; }
-
-    /// <summary>
-    /// Bearer token to be used for request. Token will be added as Authorization header.
-    /// </summary>
-    /// <example>Token123</example>
-    [PasswordPropertyText]
-    [UIHint(nameof(Authentication), "", Authentication.OAuth)]
-    public string Token { get; set; }
-
     /// <summary>
     /// Timeout in seconds to be used for the connection and operation.
     /// </summary>
@@ -64,9 +35,11 @@ public class Options
     public bool AllowInvalidResponseContentTypeCharSet { get; set; }
 
     /// <summary>
-    /// Throw exception if return code of request is not successfull.
+    /// Treat an unsuccessful HTTP status code as a failure. The failure is then handled according to ThrowErrorOnFailure.
+    /// When false, the response is returned with Success set to false and Error populated.
     /// </summary>
-    /// <example>true</example>
+    /// <example>false</example>
+    [DefaultValue(false)]
     public bool ThrowExceptionOnErrorResponse { get; set; }
 
     /// <summary>
@@ -75,4 +48,19 @@ public class Options
     /// <example>true</example>
     [DefaultValue(true)]
     public bool AutomaticCookieHandling { get; set; } = true;
+
+    /// <summary>
+    /// Whether to throw an exception if the task fails.
+    /// </summary>
+    /// <example>true</example>
+    [DefaultValue(true)]
+    public bool ThrowErrorOnFailure { get; set; } = true;
+
+    /// <summary>
+    /// Overrides the error message when the task fails.
+    /// </summary>
+    /// <example>Unable to delete the ServiceNow record</example>
+    [DisplayFormat(DataFormatString = "Text")]
+    [DefaultValue("")]
+    public string ErrorMessageOnFailure { get; set; } = string.Empty;
 }
