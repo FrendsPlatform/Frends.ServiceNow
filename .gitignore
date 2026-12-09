@@ -246,5 +246,5 @@ Frends.Community.*/Frends.Community.*/Frends.Community.*.xml
 
 # PowerShell scripts
 *.ps1
-# Local test secrets
+# Environment files with test secrets
 .env

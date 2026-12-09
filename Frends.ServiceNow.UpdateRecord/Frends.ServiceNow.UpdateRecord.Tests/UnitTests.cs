@@ -7,30 +7,26 @@ using NUnit.Framework;
 using NUnit.Framework.Legacy;
 
 [TestFixture]
-internal class UnitTests
+internal class UnitTests : TestBase
 {
-    private static readonly string BaseUrl = Environment.GetEnvironmentVariable("Frends_ServiceNow_Url");
     private static readonly string OAuthUser = "oauth.user";
-    private static readonly string OAuthPass = Environment.GetEnvironmentVariable("Frends_ServiceNow_OAuthPass");
-    private static readonly string ClientId = Environment.GetEnvironmentVariable("Frends_ServiceNow_ClientId");
-    private static readonly string ClientSecret = Environment.GetEnvironmentVariable("Frends_ServiceNow_ClientSecret");
     private static readonly string BasicUser = "basicauth.user";
-    private static readonly string BasicPass = Environment.GetEnvironmentVariable("Frends_ServiceNow_BasicPass");
 
-    private string _accessToken;
-    private Input _input;
-    private Options _options;
+    private string accessToken;
+    private Input input;
+    private Connection connection;
+    private Options options;
 
     [OneTimeSetUp]
     public async Task OnetimeSetup()
     {
-        _accessToken = await Helpers.GetAccessToken(BaseUrl, ClientId, ClientSecret, OAuthUser, OAuthPass);
+        accessToken = await Helpers.GetAccessToken(BaseUrl, ClientId, ClientSecret, OAuthUser, OAuthPass);
     }
 
     [SetUp]
     public void Setup()
     {
-        _input = new Input
+        input = new Input
         {
             Url = BaseUrl + "/api/now/table/incident",
             Format = MessageFormat.JSON,
@@ -38,10 +34,10 @@ internal class UnitTests
             Headers = Array.Empty<Header>(),
         };
 
-        _options = new Options
+        connection = new Connection { Authentication = Authentication.OAuth, Token = accessToken };
+
+        options = new Options
         {
-            Authentication = Authentication.OAuth,
-            Token = _accessToken,
             AllowInvalidCertificate = true,
             AllowInvalidResponseContentTypeCharSet = true,
             AutomaticCookieHandling = true,
@@ -54,37 +50,37 @@ internal class UnitTests
     [Test]
     public async Task ServiceNow_TestChangeShortDescription()
     {
-        var sys_id = await Helpers.CreateRecord(_input.Url, _accessToken);
-        _input.Url = _input.Url + $"/{sys_id}";
+        var sys_id = await Helpers.CreateRecord(input.Url, accessToken);
+        input.Url = input.Url + $"/{sys_id}";
 
-        var result = await ServiceNow.UpdateRecord(_input, _options, default);
+        var result = await ServiceNow.UpdateRecord(input, connection, options, default);
         ClassicAssert.AreEqual(200, result.StatusCode);
 
-        var changedDescription = await Helpers.GetShortDescriptionOfRecord(_input.Url, _accessToken);
+        var changedDescription = await Helpers.GetShortDescriptionOfRecord(input.Url, accessToken);
 
         ClassicAssert.AreEqual("Changed description", changedDescription);
 
-        await Helpers.DeleteCreatedRecord(_input.Url, _accessToken);
+        await Helpers.DeleteCreatedRecord(input.Url, accessToken);
     }
 
     [Test]
     public async Task ServiceNow_TestChangeShortDescriptionBasicAuth()
     {
-        var sys_id = await Helpers.CreateRecord(_input.Url, _accessToken);
-        _input.Url = _input.Url + $"/{sys_id}";
+        var sys_id = await Helpers.CreateRecord(input.Url, accessToken);
+        input.Url = input.Url + $"/{sys_id}";
 
-        _options.Authentication = Authentication.Basic;
-        _options.Token = null;
-        _options.Username = BasicUser;
-        _options.Password = BasicPass;
+        connection.Authentication = Authentication.Basic;
+        connection.Token = null;
+        connection.Username = BasicUser;
+        connection.Password = BasicPass;
 
-        var result = await ServiceNow.UpdateRecord(_input, _options, default);
+        var result = await ServiceNow.UpdateRecord(input, connection, options, default);
         ClassicAssert.AreEqual(200, result.StatusCode);
 
-        var changedDescription = await Helpers.GetShortDescriptionOfRecord(_input.Url, _accessToken);
+        var changedDescription = await Helpers.GetShortDescriptionOfRecord(input.Url, accessToken);
 
         ClassicAssert.AreEqual("Changed description", changedDescription);
 
-        await Helpers.DeleteCreatedRecord(_input.Url, _accessToken);
+        await Helpers.DeleteCreatedRecord(input.Url, accessToken);
     }
 }

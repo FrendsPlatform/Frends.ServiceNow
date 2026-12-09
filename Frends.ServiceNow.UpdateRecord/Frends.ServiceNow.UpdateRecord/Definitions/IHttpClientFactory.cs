@@ -1,4 +1,4 @@
-﻿namespace Frends.ServiceNow.UpdateRecord.Definitions;
+namespace Frends.ServiceNow.UpdateRecord.Definitions;
 
 using System.Net.Http;
 
@@ -10,6 +10,7 @@ public interface IHttpClientFactory
     /// <summary>
     /// Create client.
     /// </summary>
-    /// <returns>HttpClient object</returns>
+    /// <param name="options">HTTP client options.</param>
+    /// <returns>HttpClient object.</returns>
     HttpClient CreateClient(Options options);
 }
