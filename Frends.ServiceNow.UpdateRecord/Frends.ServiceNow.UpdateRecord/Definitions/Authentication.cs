@@ -1,4 +1,4 @@
-﻿namespace Frends.ServiceNow.UpdateRecord.Definitions;
+namespace Frends.ServiceNow.UpdateRecord.Definitions;
 
 /// <summary>
 /// Request authentication.
