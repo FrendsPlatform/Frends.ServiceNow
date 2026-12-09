@@ -1,4 +1,4 @@
-﻿namespace Frends.ServiceNow.CreateRecord;
+namespace Frends.ServiceNow.CreateRecord;
 
 using System;
 using System.Net.Http;

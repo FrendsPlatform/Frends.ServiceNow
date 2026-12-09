@@ -1,4 +1,4 @@
-﻿namespace Frends.ServiceNow.UpdateRecord;
+namespace Frends.ServiceNow.UpdateRecord;
 
 using System;
 using System.Net.Http;

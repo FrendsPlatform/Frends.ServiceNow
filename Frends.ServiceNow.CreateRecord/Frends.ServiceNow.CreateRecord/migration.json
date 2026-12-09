@@ -1,0 +1,33 @@
+[
+  {
+    "Task": "Frends.ServiceNow.CreateRecord",
+    "Migrations": [
+      {
+        "Version": "2.0.0",
+        "Description": "Move Options.Authentication, Options.Username, Options.Password, and Options.Token to the Connection tab. Select the same authentication values on Connection.",
+        "Migration": [
+          {
+            "Type": "Copy",
+            "Source": "Options.Authentication",
+            "Target": "Connection.Authentication"
+          },
+          {
+            "Type": "Copy",
+            "Source": "Options.Username",
+            "Target": "Connection.Username"
+          },
+          {
+            "Type": "Copy",
+            "Source": "Options.Password",
+            "Target": "Connection.Password"
+          },
+          {
+            "Type": "Copy",
+            "Source": "Options.Token",
+            "Target": "Connection.Token"
+          }
+        ]
+      }
+    ]
+  }
+]
