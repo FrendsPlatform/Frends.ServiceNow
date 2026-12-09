@@ -1,0 +1,31 @@
+namespace Frends.ServiceNow.GetRecord.Tests;
+
+using System;
+using dotenv.net;
+
+internal abstract class TestBase
+{
+    internal TestBase()
+    {
+        DotEnv.Load();
+        BaseUrl = GetEnvVar("Frends_ServiceNow_Url");
+        OAuthPass = GetEnvVar("Frends_ServiceNow_OAuthPass");
+        BasicPass = GetEnvVar("Frends_ServiceNow_BasicPass");
+        ClientId = GetEnvVar("Frends_ServiceNow_ClientId");
+        ClientSecret = GetEnvVar("Frends_ServiceNow_ClientSecret");
+    }
+
+    protected string BaseUrl { get; }
+
+    protected string OAuthPass { get; }
+
+    protected string BasicPass { get; }
+
+    protected string ClientId { get; }
+
+    protected string ClientSecret { get; }
+
+    private static string GetEnvVar(string name) => Environment.GetEnvironmentVariable(name) ??
+                                                    throw new InvalidOperationException(
+                                                        $"Missing required env var: {name}");
+}

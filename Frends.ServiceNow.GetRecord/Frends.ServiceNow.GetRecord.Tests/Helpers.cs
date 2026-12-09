@@ -1,4 +1,4 @@
-﻿namespace Frends.ServiceNow.GetRecord.Tests;
+namespace Frends.ServiceNow.GetRecord.Tests;
 
 using System.Collections.Generic;
 using System.Net.Http;
